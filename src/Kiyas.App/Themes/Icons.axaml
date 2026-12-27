@@ -1,0 +1,34 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- 16x16 alanda, 1.5 kalınlıkta çizgi simgeler -->
+  <StreamGeometry x:Key="IconSlider">M2.5 3 H13.5 V13 H2.5 Z M8 1.5 V14.5 M5.8 6.5 L4.3 8 L5.8 9.5 M10.2 6.5 L11.7 8 L10.2 9.5</StreamGeometry>
+  <StreamGeometry x:Key="IconSide">M2 3 H7 V13 H2 Z M9 3 H14 V13 H9 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconDiff">M6.2 3 A5 5 0 1 0 6.2 13 A5 5 0 1 0 6.2 3 M9.8 3 A5 5 0 1 1 9.8 13 A5 5 0 1 1 9.8 3</StreamGeometry>
+  <StreamGeometry x:Key="IconFlip">M2.5 6 H12 M9.5 3.5 L12 6 L9.5 8.5 M13.5 10 H4 M6.5 7.5 L4 10 L6.5 12.5</StreamGeometry>
+  <StreamGeometry x:Key="IconPlay">M4.5 2.8 L12.8 8 L4.5 13.2 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconPause">M5.2 3 V13 M10.8 3 V13</StreamGeometry>
+  <StreamGeometry x:Key="IconNext">M5.5 3.5 L10.5 8 L5.5 12.5</StreamGeometry>
+  <StreamGeometry x:Key="IconPrevious">M10.5 3.5 L5.5 8 L10.5 12.5</StreamGeometry>
+  <StreamGeometry x:Key="IconKeyNext">M3.5 3.5 L8.5 8 L3.5 12.5 M12 3.5 V12.5</StreamGeometry>
+  <StreamGeometry x:Key="IconKeyPrevious">M12.5 3.5 L7.5 8 L12.5 12.5 M4 3.5 V12.5</StreamGeometry>
+  <StreamGeometry x:Key="IconLoop">M3 7 A5 5 0 0 1 12.2 5 M13 9 A5 5 0 0 1 3.8 11 M12.6 2.4 V5.2 H9.8 M3.4 13.6 V10.8 H6.2</StreamGeometry>
+  <StreamGeometry x:Key="IconPlus">M8 3 V13 M3 8 H13</StreamGeometry>
+  <StreamGeometry x:Key="IconMinus">M3 8 H13</StreamGeometry>
+  <StreamGeometry x:Key="IconClose">M3.8 3.8 L12.2 12.2 M12.2 3.8 L3.8 12.2</StreamGeometry>
+  <StreamGeometry x:Key="IconMaximize">M3.5 3.5 H12.5 V12.5 H3.5 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconRestore">M3.5 5.5 H10.5 V12.5 H3.5 Z M5.5 5.5 V3.5 H12.5 V10.5 H10.5</StreamGeometry>
+  <StreamGeometry x:Key="IconLoupe">M7 2.5 A4.5 4.5 0 1 0 7 11.5 A4.5 4.5 0 1 0 7 2.5 M10.4 10.4 L13.8 13.8</StreamGeometry>
+  <StreamGeometry x:Key="IconFit">M2.5 6 V2.5 H6 M10 2.5 H13.5 V6 M13.5 10 V13.5 H10 M6 13.5 H2.5 V10</StreamGeometry>
+  <StreamGeometry x:Key="IconAdjust">M8 2.5 A5.5 5.5 0 1 0 8 13.5 A5.5 5.5 0 1 0 8 2.5 M8 2.5 V13.5 M8 5 H12.5 M8 8 H13.5 M8 11 H12.5</StreamGeometry>
+  <StreamGeometry x:Key="IconPanel">M2.5 3 H13.5 V13 H2.5 Z M9.8 3 V13</StreamGeometry>
+  <StreamGeometry x:Key="IconExport">M8 10 V2.5 M5 5.2 L8 2.5 L11 5.2 M3 9.5 V13.5 H13 V9.5</StreamGeometry>
+  <StreamGeometry x:Key="IconRotate">M8 2 V14 M5.5 4.5 L8 2 L10.5 4.5 M5.5 11.5 L8 14 L10.5 11.5</StreamGeometry>
+  <StreamGeometry x:Key="IconRotateSide">M2 8 H14 M4.5 5.5 L2 8 L4.5 10.5 M11.5 5.5 L14 8 L11.5 10.5</StreamGeometry>
+  <StreamGeometry x:Key="IconPointer">M3.5 2.5 L12.5 7.2 L8.6 8.6 L7.2 12.5 Z</StreamGeometry>
+  <StreamGeometry x:Key="IconVolume">M2.5 6 H5 L8.5 3 V13 L5 10 H2.5 Z M10.8 5.8 A3 3 0 0 1 10.8 10.2 M12.4 3.9 A5.6 5.6 0 0 1 12.4 12.1</StreamGeometry>
+  <StreamGeometry x:Key="IconMute">M2.5 6 H5 L8.5 3 V13 L5 10 H2.5 Z M11 6 L14.5 10 M14.5 6 L11 10</StreamGeometry>
+  <StreamGeometry x:Key="IconCheck">M3 8.5 L6.5 12 L13 4.5</StreamGeometry>
+  <StreamGeometry x:Key="IconSwap">M5 2.5 V13 M2.5 5 L5 2.5 L7.5 5 M11 13.5 V3 M8.5 11 L11 13.5 L13.5 11</StreamGeometry>
+  <StreamGeometry x:Key="IconFile">M4 2 H9.5 L12.5 5 V14 H4 Z M9.5 2 V5 H12.5</StreamGeometry>
+  <StreamGeometry x:Key="IconMore">M3.4 8 H3.6 M7.9 8 H8.1 M12.4 8 H12.6</StreamGeometry>
+  <StreamGeometry x:Key="IconGraph">M2.5 13 H13.5 M3 10 L6 6 L9 8.5 L13 3.5</StreamGeometry>
+</ResourceDictionary>

@@ -1,0 +1,214 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:m="using:Kiyas.App" xmlns:s="using:Kiyas.App.Services" xmlns:r="using:Kiyas.App.Rendering" xmlns:v="using:Kiyas.App.Views" xmlns:c="using:Kiyas.App.Controls"
+        x:Class="Kiyas.App.Views.MainWindow" x:DataType="m:MainModel"
+        Icon="avares://Kiyas/Assets/kiyas.ico" Title="Kıyas" Width="1500" Height="900" MinWidth="980" MinHeight="600"
+        ExtendClientAreaToDecorationsHint="True" WindowDecorations="BorderOnly" DragDrop.AllowDrop="True">
+  <Grid RowDefinitions="44,Auto,*,Auto">
+
+    <!-- Başlık ve dosyalar -->
+    <Border Grid.Row="0" Background="{StaticResource Shell}" WindowDecorationProperties.ElementRole="TitleBar">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Margin="14,0,14,0" Spacing="9" IsHitTestVisible="False">
+          <c:Logo Width="18" Height="18" VerticalAlignment="Center" />
+          <TextBlock Text="Kıyas" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left" WindowDecorationProperties.ElementRole="User">
+          <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="s:MediaItem">
+                <c:FileChip Item="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Name="AddButton" Classes="tool" IsVisible="{Binding HasFiles}" IsEnabled="{Binding CanAdd}" Click="AddFile" ToolTip.Tip="Dosya ekle (Ctrl+Shift+O)">
+            <c:Icon Data="{StaticResource IconPlus}" />
+          </Button>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" WindowDecorationProperties.ElementRole="User">
+          <Button Classes="tool caption" Click="Minimize" ToolTip.Tip="Küçült" AutomationProperties.Name="Küçült"><c:Icon Data="{StaticResource IconMinus}" Width="13" Height="13" /></Button>
+          <Button Classes="tool caption" Click="ToggleMaximize" AutomationProperties.Name="Ekranı kapla"><c:Icon Name="MaximizeIcon" Data="{StaticResource IconMaximize}" Width="13" Height="13" /></Button>
+          <Button Classes="tool caption close" Click="CloseWindow" AutomationProperties.Name="Kapat"><c:Icon Data="{StaticResource IconClose}" Width="13" Height="13" /></Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Araç çubuğu -->
+    <Border Grid.Row="1" Height="48" Background="{StaticResource Content}" BorderBrush="{StaticResource Line}" BorderThickness="0,1" IsVisible="{Binding HasFiles}">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,0">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8" IsEnabled="{Binding CanCompare}">
+          <Border Classes="segments">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Classes="segment" GroupName="mode" IsChecked="{Binding View.Mode, Converter={x:Static c:IsValue.Converter}, ConverterParameter={x:Static s:ViewMode.Slider}}" ToolTip.Tip="İki görüntü üst üste, arada sürgü (S)">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Data="{StaticResource IconSlider}" /><TextBlock Text="Sürgü" /></StackPanel>
+              </RadioButton>
+              <RadioButton Classes="segment" GroupName="mode" IsChecked="{Binding View.Mode, Converter={x:Static c:IsValue.Converter}, ConverterParameter={x:Static s:ViewMode.SideBySide}}" ToolTip.Tip="Dört dosyaya kadar yan yana (Y)">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Data="{StaticResource IconSide}" /><TextBlock Text="Yan yana" /></StackPanel>
+              </RadioButton>
+              <RadioButton Classes="segment" GroupName="mode" IsChecked="{Binding View.Mode, Converter={x:Static c:IsValue.Converter}, ConverterParameter={x:Static s:ViewMode.Difference}}" ToolTip.Tip="Piksel piksel fark (D)">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Data="{StaticResource IconDiff}" /><TextBlock Text="Fark" /></StackPanel>
+              </RadioButton>
+              <RadioButton Classes="segment" GroupName="mode" IsChecked="{Binding View.Mode, Converter={x:Static c:IsValue.Converter}, ConverterParameter={x:Static s:ViewMode.Flip}}" ToolTip.Tip="Aynı yerde A ile B arasında geçiş (Tab)">
+                <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Data="{StaticResource IconFlip}" /><TextBlock Text="Değiştir" /></StackPanel>
+              </RadioButton>
+            </StackPanel>
+          </Border>
+
+          <!-- Karşılaştırılan dosya -->
+          <Border Name="AgainstBox" Classes="segments" IsVisible="{Binding HasMany}" ToolTip.Tip="A ile karşılaştırılan dosya (2, 3, 4)">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Classes="segment" GroupName="against" Content="B" Foreground="{StaticResource FileB}" IsChecked="{Binding View.Against, Converter={x:Static c:IsValue.Converter}, ConverterParameter=1}" />
+              <RadioButton Classes="segment" GroupName="against" Content="C" Foreground="{StaticResource FileC}" IsVisible="{Binding HasC}" IsChecked="{Binding View.Against, Converter={x:Static c:IsValue.Converter}, ConverterParameter=2}" />
+              <RadioButton Classes="segment" GroupName="against" Content="D" Foreground="{StaticResource FileD}" IsVisible="{Binding HasD}" IsChecked="{Binding View.Against, Converter={x:Static c:IsValue.Converter}, ConverterParameter=3}" />
+            </StackPanel>
+          </Border>
+
+          <!-- Görünüme özel seçenekler -->
+          <StackPanel Name="SliderOptions" Orientation="Horizontal" Spacing="2">
+            <ToggleButton Classes="tool" IsChecked="{Binding View.SplitHorizontal}" ToolTip.Tip="Sürgüyü yatay yap"><c:Icon Data="{StaticResource IconRotate}" /></ToggleButton>
+            <ToggleButton Classes="tool" IsChecked="{Binding View.SplitFollowsMouse}" ToolTip.Tip="Sürgü fareyi izlesin"><c:Icon Data="{StaticResource IconPointer}" /></ToggleButton>
+          </StackPanel>
+          <StackPanel Name="DifferenceOptions" Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Güçlendirme" Classes="dim" VerticalAlignment="Center" />
+            <Slider Minimum="1" Maximum="64" Width="120" Value="{Binding View.Gain}" VerticalAlignment="Center" AutomationProperties.Name="Fark güçlendirme" />
+            <TextBlock Text="{Binding View.Gain, StringFormat=×{0:0}}" Width="30" VerticalAlignment="Center" />
+            <ToggleButton Classes="tool" IsChecked="{Binding View.Heat}" Content="Isı haritası" />
+            <ToggleButton Classes="tool" IsChecked="{Binding View.LumaOnly}" Content="Yalnız parlaklık" />
+          </StackPanel>
+          <StackPanel Name="FlipOptions" Orientation="Horizontal" Spacing="8">
+            <TextBlock Name="FlipName" VerticalAlignment="Center" FontWeight="SemiBold" />
+            <ToggleButton Classes="tool" IsChecked="{Binding View.Blink}" Content="Kendiliğinden geç" ToolTip.Tip="A ile B 0,6 saniyede bir yer değiştirir" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
+          <ComboBox Name="ChannelBox" Width="116" ToolTip.Tip="Gösterilen kanal" AutomationProperties.Name="Kanal">
+            <ComboBoxItem Content="Renkli" /><ComboBoxItem Content="Parlaklık Y" /><ComboBoxItem Content="Renk Cb" /><ComboBoxItem Content="Renk Cr" />
+          </ComboBox>
+          <Button Name="AdjustButton" Classes="tool" ToolTip.Tip="Görüntü ayarları">
+            <c:Icon Data="{StaticResource IconAdjust}" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Width="290" Spacing="12" Margin="4">
+                  <TextBlock Classes="head" Text="Görüntü ayarları" />
+                  <TextBlock Classes="dim small" TextWrapping="Wrap" Text="Karanlık bölgelerdeki blok ve bant hatalarını görmek için parlaklığı yükselt. Ayarlar ölçümü etkilemez." />
+                  <Grid ColumnDefinitions="82,*,44" RowDefinitions="Auto,Auto">
+                    <TextBlock Text="Pozlama" VerticalAlignment="Center" />
+                    <Slider Grid.Column="1" Minimum="-2" Maximum="5" Value="{Binding View.ExposureStops}" AutomationProperties.Name="Pozlama" />
+                    <TextBlock Grid.Column="2" Text="{Binding View.ExposureStops, StringFormat={}{0:+0.0;-0.0;0}}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="1" Text="Gama" VerticalAlignment="Center" />
+                    <Slider Grid.Row="1" Grid.Column="1" Minimum="0.5" Maximum="4" Value="{Binding View.Gamma}" AutomationProperties.Name="Gama" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding View.Gamma, StringFormat={}{0:0.00}}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                  <Button Classes="plain" Content="Sıfırla" Click="ResetAdjust" IsEnabled="{Binding View.Adjusted}" />
+                  <Border Height="1" Background="{StaticResource Line}" />
+                  <CheckBox IsChecked="{Binding View.ToneMap}" IsVisible="{Binding HasHdr}" Content="HDR'ı ekrana uyarla (ton eşleme)" />
+                  <CheckBox IsChecked="{Binding View.Smooth}" Content="Yakınlaştırırken yumuşat" />
+                  <CheckBox IsChecked="{Binding View.Grid}" Content="Yakından piksel ızgarası" />
+                  <CheckBox IsChecked="{Binding View.Labels}" Content="Dosya adlarını görüntüde göster" />
+                  <Border Name="HardwareLine" Height="1" Background="{StaticResource Line}" />
+                  <CheckBox Name="HardwareBox" IsChecked="{Binding Hardware}" Content="Videoyu ekran kartında çöz (deneysel)" ToolTip.Tip="4K ve AV1 oynatmayı hızlandırabilir. Ölçümler hep işlemcide çözülür." />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <ToggleButton Classes="tool" IsChecked="{Binding View.Loupe}" ToolTip.Tip="Büyüteç (L)"><c:Icon Data="{StaticResource IconLoupe}" /></ToggleButton>
+          <Border Classes="divider" />
+          <Button Classes="tool" Click="ZoomOut" ToolTip.Tip="Uzaklaştır (Ctrl+-)"><c:Icon Data="{StaticResource IconMinus}" /></Button>
+          <Button Name="ZoomText" Classes="tool" MinWidth="62" ToolTip.Tip="Yakınlık seç">
+            <Button.Flyout>
+              <MenuFlyout Placement="Bottom">
+                <MenuItem Header="Sığdır" InputGesture="F" Click="ZoomFit" />
+                <MenuItem Header="%50" Tag="0.5" Click="ZoomPreset" />
+                <MenuItem Header="%100 (piksel piksel)" InputGesture="Ctrl+1" Tag="1" Click="ZoomPreset" />
+                <MenuItem Header="%200" InputGesture="Ctrl+2" Tag="2" Click="ZoomPreset" />
+                <MenuItem Header="%400" InputGesture="Ctrl+4" Tag="4" Click="ZoomPreset" />
+                <MenuItem Header="%800" InputGesture="Ctrl+8" Tag="8" Click="ZoomPreset" />
+                <MenuItem Header="%1600" Tag="16" Click="ZoomPreset" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Button Classes="tool" Click="ZoomIn" ToolTip.Tip="Yakınlaştır (Ctrl++)"><c:Icon Data="{StaticResource IconPlus}" /></Button>
+          <ToggleButton Name="FitButton" Classes="tool" IsChecked="{Binding View.Fit}" ToolTip.Tip="Pencereye sığdır (F)"><c:Icon Data="{StaticResource IconFit}" /></ToggleButton>
+          <Border Classes="divider" />
+          <Button Name="ExportButton" Classes="tool" ToolTip.Tip="Dışa aktar">
+            <c:Icon Data="{StaticResource IconExport}" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="Görünümü PNG olarak kaydet…" InputGesture="Ctrl+S" Click="ExportView" />
+                <MenuItem Header="Kareleri ayrı ayrı PNG olarak kaydet…" Click="ExportFrames" />
+                <MenuItem Header="Sürgülü HTML sayfası olarak kaydet…" Click="ExportHtml" IsEnabled="{Binding CanCompare}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <ToggleButton Classes="tool" IsChecked="{Binding PanelOpen}" ToolTip.Tip="Yan panel (P)"><c:Icon Data="{StaticResource IconPanel}" /></ToggleButton>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Görüntü ve panel -->
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+      <Panel Background="{StaticResource Canvas}">
+        <v:Viewport Name="View" />
+        <v:PixelReadout Name="Pixels" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" IsHitTestVisible="False" />
+        <Border Name="StallBox" IsVisible="{Binding Session.Stalling}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" Background="#C8141416" CornerRadius="6" Padding="10,6">
+          <TextBlock Classes="small" Foreground="{StaticResource Warning}" Text="Çözüm yetişmiyor, oynatma yavaşlatıldı; kareler eşzamanlı" />
+        </Border>
+        <v:StartView Name="Start" IsVisible="{Binding !HasFiles}" />
+        <Border Name="DropHint" IsVisible="False" IsHitTestVisible="False" Background="#D814181C" BorderBrush="{StaticResource Accent}" BorderThickness="2" CornerRadius="10" Margin="10">
+          <TextBlock Name="DropText" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" />
+        </Border>
+        <Border IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,16" MaxWidth="640"
+                Background="{StaticResource Surface}" BorderBrush="{StaticResource LineStrong}" BorderThickness="1" CornerRadius="8" Padding="14,9">
+          <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+        </Border>
+        <Border Name="FailureBox" IsVisible="False" Background="{StaticResource Canvas}">
+          <TextBlock Name="FailureText" TextWrapping="Wrap" MaxWidth="460" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" />
+        </Border>
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding Loading}" VerticalAlignment="Top" Height="3" MinHeight="3" />
+      </Panel>
+      <Border Name="SidePanel" Grid.Column="1" Width="372" Background="{StaticResource Content}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+        <Grid RowDefinitions="Auto,*">
+          <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Margin="6,0">
+              <RadioButton Classes="tab" GroupName="tab" Content="Bilgi" IsChecked="{Binding Tab, Converter={x:Static c:IsValue.Converter}, ConverterParameter={x:Static m:PanelTab.Info}}" />
+              <RadioButton Classes="tab" GroupName="tab" Content="Ölçüm" IsChecked="{Binding Tab, Converter={x:Static c:IsValue.Converter}, ConverterParameter={x:Static m:PanelTab.Measure}}" />
+              <RadioButton Classes="tab" GroupName="tab" Content="Hizala" IsChecked="{Binding Tab, Converter={x:Static c:IsValue.Converter}, ConverterParameter={x:Static m:PanelTab.Align}}" />
+              <RadioButton Classes="tab" GroupName="tab" Content="Grafikler" IsChecked="{Binding Tab, Converter={x:Static c:IsValue.Converter}, ConverterParameter={x:Static m:PanelTab.Scopes}}" />
+            </StackPanel>
+          </Border>
+          <Panel Name="PanelHost" Grid.Row="1" />
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Zaman çizelgesi ve oynatma -->
+    <Border Grid.Row="3" Background="{StaticResource Content}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" IsVisible="{Binding HasVideo}">
+      <StackPanel>
+        <v:Timeline Name="Time" Height="104" />
+        <Grid ColumnDefinitions="*,Auto,*" Height="48" Margin="12,0">
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <TextBlock Name="TimeText" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="82" />
+            <TextBlock Name="FrameText" Classes="dim small" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+            <Button Classes="tool" Command="{Binding KeyframeCommand}" CommandParameter="-1" ToolTip.Tip="Önceki anahtar kare (Ctrl+Sol)"><c:Icon Data="{StaticResource IconKeyPrevious}" /></Button>
+            <Button Classes="tool" Command="{Binding StepCommand}" CommandParameter="-1" ToolTip.Tip="Önceki kare (Sol)"><c:Icon Data="{StaticResource IconPrevious}" /></Button>
+            <Button Name="PlayButton" Classes="tool" Width="40" Height="36" Background="{StaticResource Surface}" Foreground="{StaticResource Text}" Margin="4,0" Command="{Binding TogglePlayCommand}" ToolTip.Tip="Oynat / duraklat (Boşluk)"><c:Icon Name="PlayIcon" Data="{StaticResource IconPlay}" Filled="True" /></Button>
+            <Button Classes="tool" Command="{Binding StepCommand}" CommandParameter="1" ToolTip.Tip="Sonraki kare (Sağ)"><c:Icon Data="{StaticResource IconNext}" /></Button>
+            <Button Classes="tool" Command="{Binding KeyframeCommand}" CommandParameter="1" ToolTip.Tip="Sonraki anahtar kare (Ctrl+Sağ)"><c:Icon Data="{StaticResource IconKeyNext}" /></Button>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" HorizontalAlignment="Right">
+            <v:AudioControl Name="Audio" />
+            <ComboBox Name="SpeedBox" Width="84" ToolTip.Tip="Hız" AutomationProperties.Name="Hız">
+              <ComboBoxItem Content="0,1×" Tag="0.1" /><ComboBoxItem Content="0,25×" Tag="0.25" /><ComboBoxItem Content="0,5×" Tag="0.5" /><ComboBoxItem Content="1×" Tag="1" /><ComboBoxItem Content="1,5×" Tag="1.5" /><ComboBoxItem Content="2×" Tag="2" /><ComboBoxItem Content="4×" Tag="4" />
+            </ComboBox>
+            <Button Classes="tool" Click="LoopIn" Content="[" FontSize="15" ToolTip.Tip="Döngü başını buraya koy (I)" />
+            <Button Classes="tool" Click="LoopOut" Content="]" FontSize="15" ToolTip.Tip="Döngü sonunu buraya koy (O)" />
+            <ToggleButton Classes="tool" IsChecked="{Binding Session.Loop}" ToolTip.Tip="Sona gelince başa dön"><c:Icon Data="{StaticResource IconLoop}" /></ToggleButton>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

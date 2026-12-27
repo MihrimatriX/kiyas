@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{BASLIK}}</title>
+<style>
+:root{color-scheme:dark;--f0:#4CC2FF;--f1:#FFA24C;--f2:#8FD694;--f3:#C79BFF}
+*{box-sizing:border-box}
+*{-webkit-user-select:none;user-select:none}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#141416;color:#f2f2f4;font:14px/1.45 Inter,"Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;border-bottom:1px solid #26262b}
+h1{font-size:14px;margin:0;font-weight:600}
+.an{color:#a9a9b1}
+.bosluk{flex:1}
+.grup{display:flex;background:#1d1d20;border:1px solid #26262b;border-radius:8px;padding:2px}
+button{font:inherit;color:#c4c4ca;background:none;border:0;border-radius:6px;padding:5px 11px;cursor:pointer}
+button:hover{color:#fff}
+button[aria-pressed=true]{background:#33333a;color:#fff}
+button:focus-visible{outline:2px solid #4cc2ff}
+.f0{--r:var(--f0)}.f1{--r:var(--f1)}.f2{--r:var(--f2)}.f3{--r:var(--f3)}
+#karsi button,#tek button,th{color:var(--r);font-weight:700}
+#sahne{position:relative;flex:1;min-height:200px;overflow:hidden;background:#0e0e10;touch-action:none;cursor:grab}
+#sahne.tut{cursor:grabbing}
+.pencere{position:absolute;overflow:hidden}
+.kat{position:absolute;transform-origin:0 0}
+.kat img{position:absolute;display:block}
+.keskin img{image-rendering:pixelated}
+.etiket{position:absolute;z-index:3;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#141416c8;border-radius:6px;padding:4px 9px;font-size:12px;pointer-events:none}
+.etiket b{color:var(--r);margin-right:6px}
+#surgu{position:absolute;top:0;bottom:0;width:30px;margin-left:-15px;cursor:ew-resize;z-index:4;touch-action:none}
+#surgu::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px #0006}
+#surgu::after{content:"‹ ›";position:absolute;left:0;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;border:2px solid #fff;background:#141416d0;display:grid;place-items:center;font-weight:700;letter-spacing:1px}
+#surgu:focus-visible{outline:none}#surgu:focus-visible::after{border-color:#4cc2ff}
+footer{border-top:1px solid #26262b;padding:8px 14px 12px;overflow-x:auto}
+table{border-collapse:collapse;font-size:13px}
+td,th{padding:3px 18px 3px 0;text-align:left;white-space:nowrap;color:#c4c4ca}
+.ad{color:#f2f2f4}
+.ipucu{color:#a9a9b1;font-size:12px;margin-top:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>{{BASLIK}}</h1><span class="an">{{AN}}</span><span class="bosluk"></span>
+  <div class="grup" id="mod" role="group" aria-label="Görünüm">
+    <button data-m="surgu">Sürgü</button><button data-m="yan">Yan yana</button><button data-m="fark">Fark</button><button data-m="tek">Değiştir</button>
+  </div>
+  <div class="grup" id="karsi" role="group" aria-label="A ile karşılaştırılan"></div>
+  <div class="grup" id="tek" role="group" aria-label="Gösterilen dosya"></div>
+  <div class="grup"><button id="sigdir">Sığdır</button><button id="bire">%100</button></div>
+</header>
+<main id="sahne"></main>
+<footer><table>{{SATIRLAR}}</table>
+<div class="ipucu">Tekerlek: yakınlaştır. Sürükle: kaydır. Tab ya da 1–4: dosya değiştir. S, Y, D: görünüm. F: sığdır.</div></footer>
+<template id="resimler">
+{{RESIMLER}}</template>
+<script>
+(() => {
+  const EN = {{EN}}, BOY = {{BOY}}, HARF = "ABCD";
+  const $ = id => document.getElementById(id), sahne = $("sahne");
+  const katlar = [...$("resimler").content.querySelectorAll(".kat")];
+  const adlar = [...document.querySelectorAll("tr .ad")].map(e => e.textContent);
+  const sayi = katlar.length;
+  let mod = "surgu", karsi = 1, tek = 0, bolme = .5, sigdir = true, olcek = 1, mx = EN / 2, my = BOY / 2, pencereler = [];
+
+  const dugme = (kap, i, yap) => { const b = document.createElement("button"); b.className = "f" + i; b.textContent = HARF[i]; b.onclick = yap; b.dataset.i = i; kap.append(b); };
+  for (let i = 0; i < sayi; i++) { if (i) dugme($("karsi"), i, () => { karsi = i; kur(); }); dugme($("tek"), i, () => { tek = i; kur(); }); }
+
+  function hucreler() {
+    const w = sahne.clientWidth, h = sahne.clientHeight;
+    if (mod !== "yan") return [{ x: 0, y: 0, w, h }];
+    let iyi = { s: 0, n: sayi };
+    for (let n = 1; n <= sayi; n++) { const r = Math.ceil(sayi / n), s = Math.min(w / n / EN, h / r / BOY); if (s > iyi.s) iyi = { s, n }; }
+    const r = Math.ceil(sayi / iyi.n), cw = (w + 2) / iyi.n, ch = (h + 2) / r;
+    return katlar.map((_, i) => ({ x: (i % iyi.n) * cw, y: Math.floor(i / iyi.n) * ch, w: cw - 2, h: ch - 2 }));
+  }
+
+  function pencere(i, fark) {
+    const p = document.createElement("div"), k = katlar[i].cloneNode(true);
+    p.className = "pencere";
+    k.style.width = EN + "px"; k.style.height = BOY + "px";
+    p.append(k); p.i = i; p.kat = k;
+    if (fark) { const a = katlar[0].cloneNode(true).firstElementChild, b = k.firstElementChild; b.style.mixBlendMode = "difference"; k.prepend(a); k.style.background = "#000"; k.style.filter = "brightness(8)"; k.style.isolation = "isolate"; }
+    sahne.append(p); pencereler.push(p); return p;
+  }
+
+  function etiket(p, i, sag, yazi) {
+    const e = document.createElement("div"); e.className = "etiket f" + i; e.style.top = "12px"; e.style[sag ? "right" : "left"] = "12px";
+    if (yazi) e.textContent = yazi; else { const b = document.createElement("b"); b.textContent = HARF[i]; e.append(b, adlar[i]); }
+    p.append(e);
+  }
+
+  function kur() {
+    sahne.replaceChildren(); pencereler = [];
+    if (mod === "yan") for (let i = 0; i < sayi; i++) etiket(pencere(i), i);
+    else if (mod === "tek") etiket(pencere(tek), tek);
+    else if (mod === "fark") etiket(pencere(karsi, true), karsi, false, "|A − " + HARF[karsi] + "|  ×8");
+    else {
+      etiket(pencere(0), 0); etiket(pencere(karsi), karsi, true);
+      const s = document.createElement("div"); s.id = "surgu"; s.tabIndex = 0; s.setAttribute("role", "slider"); s.setAttribute("aria-label", "Bölme çizgisi"); sahne.append(s);
+      s.onpointerdown = e => { e.stopPropagation(); s.setPointerCapture(e.pointerId); };
+      s.onpointermove = e => { if (s.hasPointerCapture(e.pointerId)) { bolme = Math.min(1, Math.max(0, (e.clientX - sahne.getBoundingClientRect().left) / sahne.clientWidth)); yerlestir(); } };
+      s.onkeydown = e => { const d = { ArrowLeft: -.01, ArrowRight: .01 }[e.key]; if (d) { bolme = Math.min(1, Math.max(0, bolme + d)); yerlestir(); e.preventDefault(); } };
+    }
+    document.querySelectorAll("#mod button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === mod));
+    document.querySelectorAll("#karsi button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.i === karsi));
+    document.querySelectorAll("#tek button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.i === tek));
+    $("karsi").hidden = sayi < 3 || (mod !== "surgu" && mod !== "fark"); $("tek").hidden = mod !== "tek";
+    yerlestir();
+  }
+
+  function yerlestir() {
+    const h = hucreler(), oran = 1 / devicePixelRatio;
+    if (sigdir) { olcek = Math.min(h[0].w / EN, h[0].h / BOY); mx = EN / 2; my = BOY / 2; }
+    pencereler.forEach((p, n) => {
+      const c = h[mod === "yan" ? n : 0];
+      let sol = c.x, en = c.w;
+      if (mod === "surgu") { const x = Math.round(c.w * bolme); if (n) { sol = x; en = c.w - x; } else en = x; }
+      Object.assign(p.style, { left: sol + "px", top: c.y + "px", width: en + "px", height: c.h + "px" });
+      const yuvarla = v => Math.round(v / oran) * oran;
+      p.kat.style.transform = `translate(${yuvarla(c.x + c.w / 2 - mx * olcek) - sol}px,${yuvarla(c.h / 2 - my * olcek)}px) scale(${olcek})`;
+      p.kat.classList.toggle("keskin", olcek * devicePixelRatio >= 1.99);
+    });
+    const s = $("surgu"); if (s) { s.style.left = Math.round(sahne.clientWidth * bolme) + "px"; s.setAttribute("aria-valuenow", Math.round(bolme * 100)); }
+    $("sigdir").setAttribute("aria-pressed", sigdir); $("bire").setAttribute("aria-pressed", Math.abs(olcek * devicePixelRatio - 1) < .001);
+  }
+
+  function yakinlas(yeni, px, py) {
+    const h = hucreler(), c = h.find(c => px >= c.x && px < c.x + c.w && py >= c.y && py < c.y + c.h) || h[0];
+    const dx = px - c.x - c.w / 2, dy = py - c.y - c.h / 2;
+    yeni = Math.min(64, Math.max(.02, yeni));
+    mx += dx / olcek - dx / yeni; my += dy / olcek - dy / yeni; olcek = yeni; sigdir = false; yerlestir();
+  }
+
+  sahne.addEventListener("wheel", e => { e.preventDefault(); const r = sahne.getBoundingClientRect(); yakinlas(olcek * Math.pow(1.25, -Math.sign(e.deltaY)), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  const parmak = new Map(); let ara = 0;
+  sahne.onpointerdown = e => { parmak.set(e.pointerId, e); sahne.setPointerCapture(e.pointerId); sahne.classList.add("tut"); ara = 0; };
+  sahne.onpointermove = e => {
+    const once = parmak.get(e.pointerId); if (!once) return;
+    parmak.set(e.pointerId, e);
+    if (parmak.size === 1) { if (sigdir) sigdir = false; mx -= (e.clientX - once.clientX) / olcek; my -= (e.clientY - once.clientY) / olcek; yerlestir(); }
+    else if (parmak.size === 2) { const [a, b] = [...parmak.values()], u = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), r = sahne.getBoundingClientRect(); if (ara) yakinlas(olcek * u / ara, (a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top); ara = u; }
+  };
+  sahne.onpointerup = sahne.onpointercancel = e => { parmak.delete(e.pointerId); ara = 0; if (!parmak.size) sahne.classList.remove("tut"); };
+  sahne.ondblclick = e => { const r = sahne.getBoundingClientRect(); if (sigdir) yakinlas(1 / devicePixelRatio, e.clientX - r.left, e.clientY - r.top); else { sigdir = true; yerlestir(); } };
+  $("sigdir").onclick = () => { sigdir = true; yerlestir(); };
+  $("bire").onclick = () => yakinlas(1 / devicePixelRatio, sahne.clientWidth / 2, sahne.clientHeight / 2);
+  document.querySelectorAll("#mod button").forEach(b => b.onclick = () => { mod = b.dataset.m; kur(); });
+  addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.key.toLowerCase(), n = +t - 1;
+    if (t === "tab" && !e.shiftKey && !(e.target instanceof HTMLButtonElement)) { if (mod !== "tek") mod = "tek"; else tek = (tek + 1) % sayi; }
+    else if (n >= 0 && n < sayi) { if (mod === "tek") tek = n; else if (n) karsi = n; }
+    else if (t === "s") mod = "surgu"; else if (t === "y") mod = "yan"; else if (t === "d") mod = "fark"; else if (t === "f") sigdir = true; else return;
+    e.preventDefault(); kur();
+  });
+  new ResizeObserver(yerlestir).observe(sahne);
+  kur();
+})();
+</script>
+</body>
+</html>

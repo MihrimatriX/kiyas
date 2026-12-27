@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kiyas.App/Kiyas.App.csproj" DefaultStartup="true" />
+    <Project Path="src/Kiyas.Core/Kiyas.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kiyas.Tests/Kiyas.Tests.csproj" />
+  </Folder>
+</Solution>

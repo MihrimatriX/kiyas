@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
+    <Version>1.0.0</Version>
+    <!-- Windows'ta FFmpeg DLL'leri NuGet'ten gelir: hem yayında hem de Visual Studio'da F5 ile çalıştırırken. -->
+    <WindowsFfmpeg Condition="'$(RuntimeIdentifier)' == 'win-x64' Or ('$(RuntimeIdentifier)' == '' And '$(OS)' == 'Windows_NT')">true</WindowsFfmpeg>
+  </PropertyGroup>
+</Project>

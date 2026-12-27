@@ -1,0 +1,60 @@
+﻿KIYAS: resim ve video karşılaştırma
+
+AÇMAK İÇİN
+1. Zip'i bir klasöre çıkarın (zip'in içinden çalıştırmayın).
+2. Kiyas.exe dosyasına çift tıklayın. Kurulum ve .NET gerekmez.
+3. İmzasız bir program olduğu için Windows ilk açılışta uyarabilir:
+   "Ek bilgi" > "Yine de çalıştır".
+4. Önce özgün dosyayı (A), sonra yeniden kodlananları pencereye bırakın. En çok dört dosya.
+Komut satırından da açılır:  Kiyas.exe kaynak.mp4 yeni.mkv
+
+GÖRÜNÜMLER
+S sürgü, Y yan yana, D fark, Tab değiştir (dosyalar arasında aynı yerde geçiş)
+1-4 karşılaştırılan dosyayı seçer
+
+KISAYOLLAR
+Boşluk           oynat / dur
+Sol, Sağ         bir kare (Shift ile 10 kare, Ctrl ile anahtar kare)
+Alt+Sol, Alt+Sağ B'yi A'ya göre bir kare kaydır (Shift ile 10)
+I, O             döngünün başı ve sonu
+Tekerlek         yakınlaştır, sürükleyerek gez
+F                sığdır; Ctrl+1, 2, 4, 8 tam katlar
+L                büyüteç
+P                sağ panel
+M                sesi kapat / aç
+Ctrl+S           görünümü PNG olarak kaydet
+F11              tam ekran
+
+SAĞ PANEL
+Bilgi      codec, bit hızı, kare türleri, renk bilgisi; A'dan farklı olanlar parlak yazılır
+Ölçüm      VMAF, PSNR, SSIM; resimde ve tek karede SSIMULACRA2. En kötü anlara tıklayıp gidilir, CSV kaydedilir
+Hizala     başlangıcı kayık dosyaları kendiliğinden ya da elle eşler
+Grafikler  histogram, dalga formu, vektörskop
+Dışa aktar düğmesi PNG'nin yanında, tarayıcıda açılan tek dosyalık bir karşılaştırma sayfası da üretir.
+
+NE DENENDİ
+Linux'ta: 55 otomatik test ve bütün görünümler. PSNR, SSIM ve VMAF, ffmpeg'in kendi sonucuyla aynı çıktı.
+Bu Windows paketi: gerçek Windows'ta değil, Wine altında açıldı; çizim, ses, VMAF, CSV, dosya seçme penceresi ve
+Türkçe dosya ve klasör adları çalıştı. İki saniyelik bir 4K video da açılıp ölçüldü.
+
+NE DENENMEDİ
+- Gerçek Windows ve gerçek bir ekran kartı.
+- Oynatmanın akıcılığı. Yetişemezse kare atlamaz, yavaşlar ve ses susar.
+- Ekran kartında video çözme. Kapalı gelir, menüde "deneysel" diye durur; sorun çıkarsa kapatın.
+- Dosyayı pencereye sürükleyip bırakma ve HEIC resimler.
+
+SORUN ÇIKARSA
+Görüntü alanı boş ya da gri kalırsa komut satırında şunu deneyin:  set KIYAS_CIZIM=wgl  ardından  Kiyas.exe
+Uygulama kapanırsa nedeni "ayarlar" klasöründeki hata.txt dosyasına yazılır.
+
+EKSİKLERİ
+- HDR ekrana gerçek HDR vermez, SDR'ye çevirerek gösterir.
+- MSU VQMT kadar çok ölçüm türü yok, XPSNR de yok.
+- Arayüz yalnız Türkçe.
+
+LİSANS
+İçindeki FFmpeg 7.1, GPL ile derlenmiş bir sürümdür. Kendi kullanımınızda sorun olmaz; programı başkalarına
+dağıtırsanız onu da GPL ile ve kaynak koduyla vermeniz gerekir. SSIMULACRA2 yöntemi Cloudinary'nindir (BSD).
+Yazı tipi Inter (SIL OFL). Ayarlar programın yanındaki "ayarlar" klasöründe tutulur.
+
+Ekran görüntülerindeki fotoğraflar: Matt McNulty ve Ryan Stone (CC0), Makis Chourdakis (CC BY-SA 2.0).

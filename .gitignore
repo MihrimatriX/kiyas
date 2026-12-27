@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+.idea/
+.vscode/
+*.user
+TestResults/
+# araclar/ornek.sh çıktısı ve yayın klasörü
+/ornek/
+/yayin/
+*.zip
+# Uygulamanın kendi ayarları
+ayarlar/
