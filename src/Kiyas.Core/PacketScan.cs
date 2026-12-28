@@ -60,7 +60,7 @@ public sealed unsafe class PacketScan
 
             codec = ffmpeg.avcodec_alloc_context3(decoder);
             ffmpeg.avcodec_parameters_to_context(codec, stream->codecpar);
-            parser = ffmpeg.av_parser_init((int)stream->codecpar->codec_id);
+            parser = ffmpeg.av_parser_init(stream->codecpar->codec_id);
             if (parser != null) parser->flags |= ffmpeg.PARSER_FLAG_COMPLETE_FRAMES;
 
             var unit = Ff.Q(stream->time_base);

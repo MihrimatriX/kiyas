@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories: ["/src/*", "/tests/*"]
+    schedule: { interval: weekly }
+    groups:
+      paketler: { patterns: ["*"] }
+    ignore:
+      # Ana sürümü araclar/ffmpeg.props içindeki FFmpeg ile birlikte yükseltilir.
+      - dependency-name: FFmpeg.AutoGen
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      eylemler: { patterns: ["*"] }

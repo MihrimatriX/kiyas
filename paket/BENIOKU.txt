@@ -33,11 +33,12 @@ Grafikler  histogram, dalga formu, vektörskop
 Dışa aktar düğmesi PNG'nin yanında, tarayıcıda açılan tek dosyalık bir karşılaştırma sayfası da üretir.
 
 NE DENENDİ
-Linux'ta: 55 otomatik test ve bütün görünümler. PSNR, SSIM ve VMAF, ffmpeg'in kendi sonucuyla aynı çıktı.
-Bu Windows paketi: gerçek Windows'ta değil, Wine altında açıldı; çizim, ses, VMAF, CSV, dosya seçme penceresi ve
+FFmpeg 7.1 ile, Linux'ta: 55 otomatik test ve bütün görünümler. PSNR, SSIM ve VMAF, ffmpeg'in kendi sonucuyla aynı çıktı.
+Windows paketi: gerçek Windows'ta değil, Wine altında açıldı; çizim, ses, VMAF, CSV, dosya seçme penceresi ve
 Türkçe dosya ve klasör adları çalıştı. İki saniyelik bir 4K video da açılıp ölçüldü.
 
 NE DENENMEDİ
+- FFmpeg 9.1'e geçtikten sonra yukarıdakilerin yinelenmesi.
 - Gerçek Windows ve gerçek bir ekran kartı.
 - Oynatmanın akıcılığı. Yetişemezse kare atlamaz, yavaşlar ve ses susar.
 - Ekran kartında video çözme. Kapalı gelir, menüde "deneysel" diye durur; sorun çıkarsa kapatın.
@@ -53,8 +54,10 @@ EKSİKLERİ
 - Arayüz yalnız Türkçe.
 
 LİSANS
-İçindeki FFmpeg 7.1, GPL ile derlenmiş bir sürümdür. Kendi kullanımınızda sorun olmaz; programı başkalarına
-dağıtırsanız onu da GPL ile ve kaynak koduyla vermeniz gerekir. SSIMULACRA2 yöntemi Cloudinary'nindir (BSD).
+Kıyas GPL-3.0 ile dağıtılır (LICENSE). Kaynak kodu: https://github.com/MihrimatriX/kiyas
+İçindeki FFmpeg 9.1, gyan.dev'in GPL ile derlediği sürümdür (ffmpeg\LICENSE, ffmpeg\README.txt); kaynağı:
+https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+SSIMULACRA2 yöntemi Cloudinary'nindir (BSD).
 Yazı tipi Inter (SIL OFL). Ayarlar programın yanındaki "ayarlar" klasöründe tutulur.
 
 Ekran görüntülerindeki fotoğraflar: Matt McNulty ve Ryan Stone (CC0), Makis Chourdakis (CC BY-SA 2.0).

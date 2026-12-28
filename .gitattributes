@@ -2,5 +2,7 @@
 *.sh text eol=lf
 *.png binary
 *.ico binary
+*.webp binary
+*.woff2 binary
 # BOM ve Windows satır sonuyla kalmalı
 paket/BENIOKU.txt -text

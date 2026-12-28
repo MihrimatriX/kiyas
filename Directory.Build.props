@@ -7,8 +7,14 @@
     <LangVersion>latest</LangVersion>
     <InvariantGlobalization>false</InvariantGlobalization>
     <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
+    <!-- Tek sürüm numarası. main dalında değişince GitHub yeni sürümü kendiliğinden yayımlar (.github/workflows/derleme.yml). -->
     <Version>1.0.0</Version>
-    <!-- Windows'ta FFmpeg DLL'leri NuGet'ten gelir: hem yayında hem de Visual Studio'da F5 ile çalıştırırken. -->
+    <Copyright>Ahmet Faruk Uzunkaya, GPL-3.0-or-later</Copyright>
+    <RepositoryUrl>https://github.com/MihrimatriX/kiyas</RepositoryUrl>
+    <!-- Açığı bilinen bir paket (dolaylı olanlar da) derlemeyi durdurur. -->
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <WarningsAsErrors>$(WarningsAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsAsErrors>
+    <!-- Windows'ta FFmpeg DLL'lerini araclar/ffmpeg.targets getirir: hem yayında hem de Visual Studio'da F5 ile çalıştırırken. -->
     <WindowsFfmpeg Condition="'$(RuntimeIdentifier)' == 'win-x64' Or ('$(RuntimeIdentifier)' == '' And '$(OS)' == 'Windows_NT')">true</WindowsFfmpeg>
   </PropertyGroup>
 </Project>

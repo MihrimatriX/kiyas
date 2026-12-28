@@ -9,5 +9,7 @@ TestResults/
 /ornek/
 /yayin/
 *.zip
+# Derlemenin indirdiği FFmpeg (araclar/ffmpeg.proj)
+/.ffmpeg/
 # Uygulamanın kendi ayarları
 ayarlar/

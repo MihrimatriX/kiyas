@@ -262,7 +262,7 @@ public sealed unsafe class Decoder : IDisposable
         var negative = frame->linesize[0] < 0;
         if (PixelLayout.Of(format) != null && !negative) return frame;
         var target = PixelLayout.Of(format) != null ? format : PixelLayout.Fallback(format);
-        var converted = FrameTools.Convert(frame, target, frame->width, frame->height, ffmpeg.SWS_BICUBIC | ffmpeg.SWS_ACCURATE_RND | ffmpeg.SWS_FULL_CHR_H_INT);
+        var converted = FrameTools.Convert(frame, target, frame->width, frame->height, SwsFlags.SWS_BICUBIC | SwsFlags.SWS_ACCURATE_RND | SwsFlags.SWS_FULL_CHR_H_INT);
         ffmpeg.av_frame_free(&frame);
         return converted;
     }

@@ -16,6 +16,7 @@ public sealed unsafe class AudioReader : IDisposable
     private short[] _left = [];
     private int _leftAt, _leftCount;
     private bool _finished;
+    private (int Format, int Rate, int Channels, ulong Mask) _input;
 
     /// <param name="origin">Dosyadaki ilk görüntü karesinin zamanı (FrameSource.Origin).</param>
     public AudioReader(string path, double origin)
@@ -122,8 +123,12 @@ public sealed unsafe class AudioReader : IDisposable
 
     private bool Convert()
     {
+        // Yayın kayıtlarında ses 5.1 ile stereo arasında geçebilir; eski ayarla çevirmek olmayan kanalları okur.
+        var input = (_frame->format, _frame->sample_rate, _frame->ch_layout.nb_channels, _frame->ch_layout.u.mask);
+        if (_swr != null && input != _input) { fixed (SwrContext** s = &_swr) ffmpeg.swr_free(s); }
         if (_swr == null)
         {
+            _input = input;
             AVChannelLayout stereo;
             ffmpeg.av_channel_layout_default(&stereo, 2);
             SwrContext* swr = null;

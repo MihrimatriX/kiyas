@@ -57,7 +57,7 @@ public static unsafe class Ff
         if (!string.IsNullOrEmpty(fromEnv)) return fromEnv;
 
         var app = AppContext.BaseDirectory;
-        foreach (var candidate in new[] { Path.Combine(app, "ffmpeg"), Path.Combine(app, "runtimes", "win-x64", "native"), app })
+        foreach (var candidate in new[] { Path.Combine(app, "ffmpeg"), app })
         {
             if (Directory.Exists(candidate) && Directory.EnumerateFiles(candidate, "*avcodec*").Any())
                 return candidate;

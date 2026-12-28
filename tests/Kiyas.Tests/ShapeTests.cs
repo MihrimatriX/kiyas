@@ -62,4 +62,35 @@ public class ShapeTests
         Assert.Equal(swaps, Orientation.Of(frame).SwapsAxes);
         frame.Release();
     }
+
+    [Fact]
+    public unsafe void FrameThatChangesSizeMidFileIsFittedToTheGraph()
+    {
+        Ff.Init();
+        static unsafe VideoFrame Blank(int width, int height)
+        {
+            var frame = ffmpeg.av_frame_alloc();
+            frame->format = (int)AVPixelFormat.AV_PIX_FMT_YUV420P;
+            frame->width = width;
+            frame->height = height;
+            Ff.Check(ffmpeg.av_frame_get_buffer(frame, 0), "kare");
+            return new VideoFrame(frame, 0, 0);
+        }
+
+        VideoFrame first = Blank(640, 360), smaller = Blank(320, 180);
+        using var graph = new FilterGraph("[in]crop=600:300:20:20:exact=1[out]", [("in", first)], ["out"]);
+        graph.Push("in", first, 0);
+        graph.Push("in", smaller, 1);
+        graph.End();
+        for (var i = 0; i < 2; i++)
+        {
+            var output = graph.Pull("out");
+            Assert.NotNull(output);
+            Assert.Equal((600, 300), (output.Width, output.Height));
+            output.Release();
+        }
+
+        first.Release();
+        smaller.Release();
+    }
 }

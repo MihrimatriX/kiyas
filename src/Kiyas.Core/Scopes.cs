@@ -27,7 +27,7 @@ public sealed class ScopeData
         var scale = Math.Min(1, 480.0 / Math.Max(frame.Width, frame.Height));
         int w = Math.Max(2, (int)(frame.Width * scale)), h = Math.Max(2, (int)(frame.Height * scale));
         // En yakın komşu: ortalama almak uç değerleri siler.
-        var small = FrameTools.Convert(frame.Ptr, AVPixelFormat.AV_PIX_FMT_YUV444P, w, h, ffmpeg.SWS_POINT);
+        var small = FrameTools.Convert(frame.Ptr, AVPixelFormat.AV_PIX_FMT_YUV444P, w, h, SwsFlags.SWS_POINT);
         try
         {
             var full = small->color_range == AVColorRange.AVCOL_RANGE_JPEG;

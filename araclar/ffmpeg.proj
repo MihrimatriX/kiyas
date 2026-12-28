@@ -1,0 +1,12 @@
+<Project DefaultTargets="Indir">
+  <!-- FFmpeg'i bir kez .ffmpeg klasörüne indirir. Ayrı proje olduğu için aynı derlemede iki kez çalışmaz. -->
+  <Import Project="ffmpeg.props" />
+  <Target Name="Indir" Condition="!Exists('$(FfmpegFolder)tamam')">
+    <Message Importance="high" Text="FFmpeg $(FfmpegVersion) indiriliyor (105 MB, yalnız ilk derlemede)" />
+    <DownloadFile SourceUrl="$(FfmpegUrl)" DestinationFolder="$(FfmpegCache)" Retries="3" />
+    <VerifyFileHash File="$(FfmpegCache)$(FfmpegName).zip" Algorithm="SHA256" Hash="$(FfmpegSha256)" />
+    <Unzip SourceFiles="$(FfmpegCache)$(FfmpegName).zip" DestinationFolder="$(FfmpegCache)" Include="*/bin/*.dll;*/LICENSE;*/README.txt" />
+    <Delete Files="$(FfmpegCache)$(FfmpegName).zip" />
+    <Touch Files="$(FfmpegFolder)tamam" AlwaysCreate="true" />
+  </Target>
+</Project>

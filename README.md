@@ -2,7 +2,9 @@
 
 Yeniden kodladığın video ve resimleri özgünüyle yan yana koyup kare kare, piksel piksel karşılaştıran Windows uygulaması. Farkı gözle gösterir, sayıyla da ölçer: VMAF, PSNR, SSIM ve SSIMULACRA2.
 
-![Sürgü görünümü](ekranlar/1-surgu.png)
+**[Tanıtım sayfası](https://mihrimatrix.github.io/kiyas/)** · **[Son sürümü indir](https://github.com/MihrimatriX/kiyas/releases/latest)** (64 bit Windows 10/11, kurulum istemez)
+
+![Sürgü görünümü](docs/ekranlar/1-surgu.png)
 
 ## Neler yapar
 
@@ -16,15 +18,15 @@ Yeniden kodladığın video ve resimleri özgünüyle yan yana koyup kare kare, 
 
 | Yan yana | Fark ve grafikler |
 | --- | --- |
-| ![Dört dosya yan yana](ekranlar/2-dort-dosya-yan-yana.png) | ![Fark ve grafikler](ekranlar/3-fark-ve-grafikler.png) |
+| ![Dört dosya yan yana](docs/ekranlar/2-dort-dosya-yan-yana.png) | ![Fark ve grafikler](docs/ekranlar/3-fark-ve-grafikler.png) |
 | **VMAF ölçümü** | **Resim ve puanları** |
-| ![VMAF ölçümü](ekranlar/4-vmaf-olcumu-windows-surumu.png) | ![Resim ve puanları](ekranlar/5-resim-ve-puanlari.png) |
+| ![VMAF ölçümü](docs/ekranlar/4-vmaf-olcumu-windows-surumu.png) | ![Resim ve puanları](docs/ekranlar/5-resim-ve-puanlari.png) |
 
 Kısayollar ve kullanım: [paket/BENIOKU.txt](paket/BENIOKU.txt)
 
 ## Derleme
 
-Gereken tek şey [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). FFmpeg DLL'leri NuGet'ten kendiliğinden iner.
+Gereken tek şey [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). FFmpeg DLL'leri ilk derlemede `.ffmpeg` klasörüne kendiliğinden iner (105 MB) ve SHA-256 özetiyle doğrulanır.
 
 Geliştirirken:
 
@@ -38,6 +40,12 @@ Dağıtılacak klasör (tek exe, .NET kurulumu istemez):
 dotnet publish src/Kiyas.App -c Release -r win-x64 -o yayin/Kiyas
 ```
 
+## Sürüm çıkarma
+
+`Directory.Build.props` içindeki `Version` değerini artırıp `main` dalına gönder. GitHub Actions testleri çalıştırır, Windows paketini derler ve `v<sürüm>` etiketiyle yayımlar. Numara değişmediyse yalnız derler ve dener.
+
+Paket güncellemelerini Dependabot haftalık önerir. FFmpeg'in kendisi onun dışındadır: `araclar/ffmpeg.props` içinde sürüm ve özet birlikte değişir. Güvenlik düzeltmeleri için [ffmpeg.org/security.html](https://ffmpeg.org/security.html) izlenmeli.
+
 ## Testler
 
 ```bash
@@ -47,7 +55,7 @@ dotnet test
 
 Testler gerçek video ve resim dosyalarıyla çalışır. Örnek dosyalar büyük olduğu için depoda durmaz; yoksa o testler atlanır. Bir test, sonucu `ffmpeg` komutuyla karşılaştırdığı için `ffmpeg` PATH'te olmalı.
 
-Linux'ta uygulama ve testler FFmpeg 7.1 paylaşımlı kitaplıklarını ister; klasörü `KIYAS_FFMPEG` ile gösterilir.
+Linux'ta uygulama ve testler FFmpeg 9 paylaşımlı kitaplıklarını (`libavcodec.so.63`) ister; klasörü `KIYAS_FFMPEG` ile gösterilir.
 
 ## Yapı
 
@@ -56,10 +64,11 @@ Linux'ta uygulama ve testler FFmpeg 7.1 paylaşımlı kitaplıklarını ister; k
 | `src/Kiyas.Core` | Arayüzden bağımsız motor: çözme, kare önbelleği, eşleme, ölçüm, SSIMULACRA2, ses |
 | `src/Kiyas.App` | Avalonia arayüzü ve ekran kartında çizim (gölgelendiriciler `Rendering/Shaders.cs`) |
 | `tests/Kiyas.Tests` | xUnit testleri |
-| `araclar` | Örnek dosya üreten betik |
+| `araclar` | Örnek dosya üreten betik, FFmpeg'i indiren MSBuild dosyaları |
 | `paket` | Yayınla birlikte giden BENIOKU |
+| `docs` | Tanıtım sayfası (GitHub Pages) ve ekran görüntüleri |
 
-Teknoloji: .NET 10, Avalonia 12, süreç içinde FFmpeg 7.1 (FFmpeg.AutoGen), Windows'ta Direct3D 11 üzerinden çizim (ANGLE).
+Teknoloji: .NET 10, Avalonia 12, süreç içinde FFmpeg 9.1 (FFmpeg.AutoGen), Windows'ta Direct3D 11 üzerinden çizim (ANGLE).
 
 | Ortam değişkeni | Ne yapar |
 | --- | --- |
@@ -71,7 +80,7 @@ Teknoloji: .NET 10, Avalonia 12, süreç içinde FFmpeg 7.1 (FFmpeg.AutoGen), Wi
 
 ## Denenenler
 
-Linux'ta bütün testler ve görünümler, Wine altında Windows paketi denendi. PSNR, SSIM ve VMAF, `ffmpeg` komutunun sonucuyla aynı çıktı.
+FFmpeg 7.1 ile: Linux'ta bütün testler ve görünümler, Wine altında Windows paketi denendi. PSNR, SSIM ve VMAF, `ffmpeg` komutunun sonucuyla aynı çıktı. FFmpeg 9.1'e geçildikten sonra bu denemeler henüz yinelenmedi.
 
 Henüz denenmeyenler: gerçek Windows, gerçek ekran kartı, oynatmanın akıcılığı, ekran kartında video çözme (menüde "deneysel"), sürükleyip bırakma ve HEIC.
 
@@ -79,6 +88,6 @@ Eksikleri: HDR ekrana gerçek HDR vermez, XPSNR yok, arayüz yalnız Türkçe.
 
 ## Lisans
 
-NuGet'ten gelen FFmpeg 7.1, GPL ile derlenmiş bir sürümdür. Uygulamayı FFmpeg'le birlikte başkalarına dağıtmak, onu da GPL ile ve kaynak koduyla vermeyi gerektirir. SSIMULACRA2 yöntemi Cloudinary'nindir (BSD). Yazı tipi Inter (SIL OFL).
+[GPL-3.0](LICENSE). Pakete giren FFmpeg 9.1, [gyan.dev](https://www.gyan.dev/ffmpeg/builds/)'in GPL ile derlediği sürümdür; kaynağı [ffmpeg.org](https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz) adresinde, derleme ayrıntıları paketteki `ffmpeg/README.txt` dosyasındadır. SSIMULACRA2 yöntemi Cloudinary'nindir (BSD). Yazı tipi Inter (SIL OFL).
 
 Ekran görüntülerindeki fotoğraflar: Matt McNulty ve Ryan Stone (CC0), Makis Chourdakis (CC BY-SA 2.0).

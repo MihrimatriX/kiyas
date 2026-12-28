@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    Windows'ta kullanılan FFmpeg. ffmpeg.org'un bağlantı verdiği gyan.dev derlemesidir; SHA-256 tutmazsa derleme durur.
+    Yükseltirken: sürümü ve özeti (https://github.com/GyanD/codexffmpeg/releases) birlikte değiştir. Ana kitaplık
+    numaraları (avcodec-63) FFmpeg.AutoGen paketinin sürümüyle aynı kalmalı: ikisi de 9.x.
+  -->
+  <PropertyGroup>
+    <FfmpegVersion>9.1</FfmpegVersion>
+    <FfmpegSha256>d010a19b78d5eae62dca8d4c7f195acd56dae8ed6fb85f72821edd9437da2898</FfmpegSha256>
+    <FfmpegName>ffmpeg-$(FfmpegVersion)-full_build-shared</FfmpegName>
+    <FfmpegUrl>https://github.com/GyanD/codexffmpeg/releases/download/$(FfmpegVersion)/$(FfmpegName).zip</FfmpegUrl>
+    <FfmpegCache>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '.ffmpeg'))</FfmpegCache>
+    <FfmpegFolder>$(FfmpegCache)$(FfmpegName)/</FfmpegFolder>
+  </PropertyGroup>
+</Project>

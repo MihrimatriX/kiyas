@@ -1,0 +1,13 @@
+<Project>
+  <!-- Windows çıktısının yanına ffmpeg klasörünü koyar: hem derlemede hem yayında. -->
+  <Import Project="ffmpeg.props" />
+  <Target Name="FfmpegEkle" BeforeTargets="AssignTargetPaths" Condition="'$(WindowsFfmpeg)' == 'true'">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)ffmpeg.proj" Targets="Indir" RemoveProperties="RuntimeIdentifier;SelfContained;PublishDir;OutputPath;_IsPublishing" />
+    <ItemGroup>
+      <!-- avdevice (kamera, ekran yakalama) kullanılmıyor. -->
+      <FfmpegFile Include="$(FfmpegFolder)bin/*.dll" Exclude="$(FfmpegFolder)bin/avdevice-*.dll" />
+      <FfmpegFile Include="$(FfmpegFolder)LICENSE;$(FfmpegFolder)README.txt" />
+      <None Include="@(FfmpegFile)" Link="ffmpeg/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
+</Project>

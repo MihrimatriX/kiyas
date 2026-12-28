@@ -5,7 +5,7 @@ namespace Kiyas.Core;
 public static unsafe class FrameTools
 {
     /// <summary>Ölçekler ve/veya biçim değiştirir. Dönen kare çağıranındır.</summary>
-    public static AVFrame* Convert(AVFrame* source, AVPixelFormat format, int width, int height, int flags = ffmpeg.SWS_BICUBIC)
+    public static AVFrame* Convert(AVFrame* source, AVPixelFormat format, int width, int height, SwsFlags flags = SwsFlags.SWS_BICUBIC)
     {
         var target = ffmpeg.av_frame_alloc();
         ffmpeg.av_frame_copy_props(target, source);
@@ -14,7 +14,7 @@ public static unsafe class FrameTools
         target->height = height;
         Ff.Check(ffmpeg.av_frame_get_buffer(target, 0), "Bellek ayrılamadı");
 
-        var context = ffmpeg.sws_getContext(source->width, source->height, (AVPixelFormat)source->format, width, height, format, flags, null, null, null);
+        var context = ffmpeg.sws_getContext(source->width, source->height, (AVPixelFormat)source->format, width, height, format, (int)flags, null, null, null);
         if (context == null)
         {
             ffmpeg.av_frame_free(&target);
@@ -188,14 +188,18 @@ internal static unsafe class TileGrid
             var sx = plane > 0 ? layout.ChromaShiftX : 0;
             var sy = plane > 0 ? layout.ChromaShiftY : 0;
             var samples = plane > 0 && layout.Kind == PixelKind.SemiPlanarYuv ? 2 : 1;
-            var width = Math.Min(tile->width, canvas->width - x) >> sx;
-            var height = Math.Min(tile->height, canvas->height - y) >> sy;
+            // Konumlar dosyadan gelir; eksi ya da tuvalin dışında olabilir. Yalnız ortak alan kopyalanır.
+            long px = x >> sx, py = y >> sy;
+            long left = Math.Max(0, px), right = Math.Min(-(-canvas->width >> sx), px - (-tile->width >> sx));
+            long top = Math.Max(0, py), bottom = Math.Min(-(-canvas->height >> sy), py - (-tile->height >> sy));
+            if (right <= left) continue;
             var p = (uint)plane;
-            for (var row = 0; row < height; row++)
+            long pixel = samples * layout.BytesPerSample, bytes = (right - left) * pixel;
+            for (var row = top; row < bottom; row++)
             {
-                var from = tile->data[p] + row * tile->linesize[p];
-                var to = canvas->data[p] + ((y >> sy) + row) * canvas->linesize[p] + (x >> sx) * samples * layout.BytesPerSample;
-                Buffer.MemoryCopy(from, to, width * samples * layout.BytesPerSample, width * samples * layout.BytesPerSample);
+                var from = tile->data[p] + (row - py) * tile->linesize[p] + (left - px) * pixel;
+                var to = canvas->data[p] + row * canvas->linesize[p] + left * pixel;
+                Buffer.MemoryCopy(from, to, bytes, bytes);
             }
         }
     }

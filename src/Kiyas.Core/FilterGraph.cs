@@ -8,6 +8,7 @@ public sealed unsafe class FilterGraph : IDisposable
     private AVFilterGraph* _graph;
     private readonly Dictionary<string, IntPtr> _inputs = [];
     private readonly Dictionary<string, IntPtr> _outputs = [];
+    private readonly Dictionary<string, (int Width, int Height, AVPixelFormat Format)> _shapes = [];
 
     public FilterGraph(string description, IReadOnlyList<(string Name, VideoFrame Like)> inputs, IReadOnlyList<string> outputs, int threads = 0)
     {
@@ -24,6 +25,7 @@ public sealed unsafe class FilterGraph : IDisposable
                 AVFilterContext* context = null;
                 Ff.Check(ffmpeg.avfilter_graph_create_filter(&context, ffmpeg.avfilter_get_by_name("buffer"), name, args, null, _graph), "Ölçüm girişi kurulamadı");
                 _inputs[name] = (IntPtr)context;
+                _shapes[name] = (like.Width, like.Height, like.Format);
                 var link = ffmpeg.avfilter_inout_alloc();
                 link->name = ffmpeg.av_strdup(name);
                 link->filter_ctx = context;
@@ -61,10 +63,15 @@ public sealed unsafe class FilterGraph : IDisposable
         }
     }
 
-    /// <summary>Kareyi kopyalamadan verir; zaman damgası sıra numarasıdır.</summary>
+    /// <summary>
+    /// Kareyi kopyalamadan verir; zaman damgası sıra numarasıdır. Boyutu ya da biçimi dosyanın ortasında değişen kare
+    /// zincirin kurulduğu düzene çevrilir: crop ve transpose bunu denetlemez, karenin dışını okur.
+    /// </summary>
     public void Push(string input, VideoFrame frame, long index)
     {
-        var copy = ffmpeg.av_frame_clone(frame.Ptr);
+        var shape = _shapes[input];
+        var copy = (frame.Width, frame.Height, frame.Format) == shape
+            ? ffmpeg.av_frame_clone(frame.Ptr) : FrameTools.Convert(frame.Ptr, shape.Format, shape.Width, shape.Height);
         try
         {
             copy->pts = index;
