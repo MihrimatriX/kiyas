@@ -80,11 +80,9 @@ Teknoloji: .NET 10, Avalonia 12, süreç içinde FFmpeg 9.1 (FFmpeg.AutoGen), Wi
 
 ## Denenenler
 
-FFmpeg 7.1 ile: Linux'ta bütün testler ve görünümler, Wine altında Windows paketi denendi. PSNR, SSIM ve VMAF, `ffmpeg` komutunun sonucuyla aynı çıktı. FFmpeg 9.1'e geçildikten sonra bu denemeler henüz yinelenmedi.
+1.1.0 (FFmpeg 9.1), gerçek ekran kartlı bir Windows 11 bilgisayarda elle denendi: yakınlaştırma, mercek, VMAF ölçümü, oynatma ve ses, sürükleyip bırakma, HEIC ve ekran kartında video çözme çalıştı.
 
-1.1.0, gerçek ekran kartlı bir Windows 11 bilgisayarda açıldı; yakınlaştırma ve mercek denendi.
-
-Henüz denenmeyenler: oynatmanın akıcılığı, ekran kartında video çözme (menüde "deneysel"), sürükleyip bırakma ve HEIC.
+FFmpeg 7.1 ile Linux'ta bütün otomatik testler geçti; PSNR, SSIM ve VMAF, `ffmpeg` komutunun sonucuyla aynı çıktı. Örnek dosya isteyen testler ve bu karşılaştırma FFmpeg 9.1 ile henüz yinelenmedi.
 
 Eksikleri: HDR ekrana gerçek HDR vermez, XPSNR yok, arayüz yalnız Türkçe.
 
