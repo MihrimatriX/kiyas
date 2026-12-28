@@ -52,6 +52,8 @@ public sealed class AppSettings
     public double Width { get; set; } = 1500;
     public double Height { get; set; } = 900;
     public bool Maximized { get; set; }
+    /// <summary>Fareyle neler yapıldığı bir kez söylendi.</summary>
+    public bool MouseHint { get; set; }
 
     private static string File => Path.Combine(AppFiles.Folder, "ayarlar.json");
 

@@ -112,9 +112,9 @@
               </Flyout>
             </Button.Flyout>
           </Button>
-          <ToggleButton Classes="tool" IsChecked="{Binding View.Loupe}" ToolTip.Tip="Büyüteç (L)"><c:Icon Data="{StaticResource IconLoupe}" /></ToggleButton>
+          <ToggleButton Classes="tool" IsChecked="{Binding View.Loupe}" ToolTip.Tip="Mercek (L). Sağ tuşu basılı tutunca da açılır; Ctrl+tekerlek gücünü, Shift+tekerlek boyutunu değiştirir." AutomationProperties.Name="Mercek"><c:Icon Data="{StaticResource IconLoupe}" /></ToggleButton>
           <Border Classes="divider" />
-          <Button Classes="tool" Click="ZoomOut" ToolTip.Tip="Uzaklaştır (Ctrl+-)"><c:Icon Data="{StaticResource IconMinus}" /></Button>
+          <Button Classes="tool" Click="ZoomOut" ToolTip.Tip="Uzaklaştır (tekerlek ya da Ctrl+-)"><c:Icon Data="{StaticResource IconMinus}" /></Button>
           <Button Name="ZoomText" Classes="tool" MinWidth="62" ToolTip.Tip="Yakınlık seç">
             <Button.Flyout>
               <MenuFlyout Placement="Bottom">
@@ -128,7 +128,7 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          <Button Classes="tool" Click="ZoomIn" ToolTip.Tip="Yakınlaştır (Ctrl++)"><c:Icon Data="{StaticResource IconPlus}" /></Button>
+          <Button Classes="tool" Click="ZoomIn" ToolTip.Tip="Yakınlaştır (tekerlek ya da Ctrl++)"><c:Icon Data="{StaticResource IconPlus}" /></Button>
           <ToggleButton Name="FitButton" Classes="tool" IsChecked="{Binding View.Fit}" ToolTip.Tip="Pencereye sığdır (F)"><c:Icon Data="{StaticResource IconFit}" /></ToggleButton>
           <Border Classes="divider" />
           <Button Name="ExportButton" Classes="tool" ToolTip.Tip="Dışa aktar">

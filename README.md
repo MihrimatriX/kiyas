@@ -9,7 +9,7 @@ Yeniden kodladığın video ve resimleri özgünüyle yan yana koyup kare kare, 
 ## Neler yapar
 
 - **Dört görünüm:** sürgü, yan yana (en çok dört dosya), fark (ısı haritası) ve aynı yerde değiştirme.
-- **Yakından bakma:** %3200'e kadar yakınlaştırma, piksel ızgarası, büyüteç, imlecin altındaki piksel değerleri.
+- **Yakından bakma:** tekerlekle %6400'e kadar yakınlaştırma, sağ tuşla açılan ve aynı yeri her dosyada büyüten mercek, piksel ızgarası, imlecin altındaki piksel değerleri.
 - **Ölçüm:** VMAF, PSNR, SSIM; resimde ve tek karede SSIMULACRA2. En kötü anlara tıklayıp gidilir, sonuç CSV olarak kaydedilir.
 - **Dosya bilgisi:** codec, kodlayıcı ayarları, kare türleri, renk bilgisi, bit hızı ve kare boyutu çizelgesi. A'dan farklı olanlar parlak yazılır.
 - **Hizalama:** başlangıcı kayık dosyaları kendiliğinden ya da elle eşler. Farklı çözünürlük, kırpma ve bit derinliği eşlenir.
@@ -82,7 +82,9 @@ Teknoloji: .NET 10, Avalonia 12, süreç içinde FFmpeg 9.1 (FFmpeg.AutoGen), Wi
 
 FFmpeg 7.1 ile: Linux'ta bütün testler ve görünümler, Wine altında Windows paketi denendi. PSNR, SSIM ve VMAF, `ffmpeg` komutunun sonucuyla aynı çıktı. FFmpeg 9.1'e geçildikten sonra bu denemeler henüz yinelenmedi.
 
-Henüz denenmeyenler: gerçek Windows, gerçek ekran kartı, oynatmanın akıcılığı, ekran kartında video çözme (menüde "deneysel"), sürükleyip bırakma ve HEIC.
+1.1.0, gerçek ekran kartlı bir Windows 11 bilgisayarda açıldı; yakınlaştırma ve mercek denendi.
+
+Henüz denenmeyenler: oynatmanın akıcılığı, ekran kartında video çözme (menüde "deneysel"), sürükleyip bırakma ve HEIC.
 
 Eksikleri: HDR ekrana gerçek HDR vermez, XPSNR yok, arayüz yalnız Türkçe.
 

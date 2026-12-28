@@ -27,6 +27,9 @@ public sealed partial class ViewState : ObservableObject
     [ObservableProperty] private bool _smooth;
     [ObservableProperty] private bool _grid = true;
     [ObservableProperty] private bool _loupe;
+    /// <summary>Merceğin kendi seçtiği büyütmenin katı.</summary>
+    [ObservableProperty] private double _loupePower = 1;
+    [ObservableProperty] private double _loupeSize = 1;
     [ObservableProperty] private bool _inspect = true;
     [ObservableProperty] private bool _toneMap = true;
     [ObservableProperty] private bool _heat;

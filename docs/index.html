@@ -46,7 +46,7 @@ header a:hover{color:var(--text)}
 
 /* Karşılaştırma alanı: uygulamadaki gibi A altta, B çizgiden sonrası */
 .demo{background:var(--canvas);border-block:1px solid var(--line)}
-.bar{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;padding-block:10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;padding-block:10px}
 .group{display:flex;background:var(--shell);border:1px solid var(--line);border-radius:9px;padding:3px}
 .group button{font:inherit;font-size:15px;min-height:38px;padding:0 14px;border:0;border-radius:6px;background:none;color:var(--text2);cursor:pointer}
 .group button:hover{color:var(--text)}
@@ -54,8 +54,14 @@ header a:hover{color:var(--text)}
 .stage{--x:50%;position:relative;height:clamp(300px,58vh,680px);overflow:hidden;isolation:isolate}
 .layer{position:absolute;inset:0}
 .layer img{display:block;width:100%;height:100%;object-fit:cover}
-.z1 img,.z2 img{object-fit:none;object-position:calc(50% + 100px) calc(50% + 60px);max-width:none}
-.z2 img{transform:scale(2);image-rendering:pixelated}
+.yerli .layer img{width:1920px;height:1080px;max-width:none;object-fit:fill;transform-origin:0 0;transform:translate(var(--tx),var(--ty)) scale(var(--s))}
+.keskin img{image-rendering:pixelated}
+.mercek{position:absolute;z-index:5;left:0;top:0;width:min(440px,100% - 16px);height:min(230px,50% - 36px);display:grid;grid-template-columns:1fr 1fr;gap:2px;border:2px solid #fff;border-radius:5px;overflow:hidden;background:#fff;pointer-events:none}
+.mercek[hidden]{display:none}
+.mercek div{background:var(--canvas) no-repeat;image-rendering:pixelated;padding:8px}
+.mercek .ma{background-image:url(site/kaynak.webp)}.mercek .mb{background-image:url(site/x264_crf34.webp)}
+.mercek b{display:inline-block;padding:2px 9px;border-radius:6px;background:#141416d9;font-size:13px;color:var(--a)}.mercek .mb b{color:var(--b)}
+.hint{align-self:center;margin-left:auto;font-size:14px;color:var(--text3)}
 .layer.b{clip-path:inset(0 0 0 var(--x))}
 .tag{position:absolute;top:14px;z-index:3;padding:5px 11px;border-radius:7px;background:#141416d9;font-size:14px;color:var(--text2);pointer-events:none}
 .tag b{margin-right:7px}
@@ -129,6 +135,7 @@ footer p+p{margin-top:8px}
   .keys div{grid-template-columns:138px 1fr}
 }
 nav{display:flex;gap:26px}
+@media(hover:none),(max-width:900px){.hint{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -164,10 +171,12 @@ nav{display:flex;gap:26px}
         <button type="button" data-v="surgu" aria-pressed="true">Sürgü</button><button type="button" data-v="fark" aria-pressed="false">Fark</button><button type="button" data-v="tek" aria-pressed="false">Değiştir</button>
       </div>
       <div class="group" id="yakin" role="group" aria-label="Yakınlaştırma">
-        <button type="button" data-v="z0" aria-pressed="false">Sığdır</button><button type="button" data-v="z1" aria-pressed="false">%100</button><button type="button" data-v="z2" aria-pressed="true">%200</button>
+        <button type="button" data-v="0" aria-pressed="false">Sığdır</button><button type="button" data-v="1" aria-pressed="false">%100</button><button type="button" data-v="2" aria-pressed="true">%200</button><button type="button" data-v="4" aria-pressed="false">%400</button>
       </div>
+      <div class="group"><button type="button" id="mercek-ac" aria-pressed="false">Mercek</button></div>
+      <p class="hint">Ctrl + tekerlek: yakınlaştır</p>
     </div>
-    <div class="stage surgu z2" id="sahne">
+    <div class="stage surgu" id="sahne">
       <div class="pair">
         <div class="layer a"><img src="site/kaynak.webp" width="1920" height="1080" alt="Ahşap köprünün özgün karesi: tahtaların dokusu ve gren duruyor"></div>
         <div class="layer b"><img src="site/x264_crf34.webp" width="1920" height="1080" alt="Aynı kare, x264 CRF 34: doku yer yer düzleşmiş"></div>
@@ -177,6 +186,7 @@ nav{display:flex;gap:26px}
       <div class="tag f">|A − B| ×8</div>
       <div class="line"></div>
       <input type="range" id="bolme" min="0" max="100" step="0.1" value="50" aria-label="Bölme çizgisi: solda A, sağda B">
+      <div class="mercek" id="mercek" aria-hidden="true" hidden><div class="ma"><b>A</b></div><div class="mb"><b>B</b></div></div>
     </div>
     <div class="wrap">
       <dl class="scores">
@@ -232,7 +242,7 @@ nav{display:flex;gap:26px}
       <div class="more">
         <div><h3>Dosya bilgisi</h3><p>Codec, kodlayıcı ayarları, kare türleri, renk bilgisi ve bit hızı çizelgesi. A'dan farklı olanlar parlak yazılır.</p></div>
         <div><h3>Hizalama</h3><p>Başlangıcı kayık dosyaları kendiliğinden ya da elle eşler. Çözünürlük, kırpma ve bit derinliği farkını giderir.</p></div>
-        <div><h3>Piksele kadar</h3><p>%3200 yakınlaştırma, piksel ızgarası, büyüteç ve imlecin altındaki pikselin değerleri.</p></div>
+        <div><h3>Piksele kadar</h3><p>Tekerlekle %6400'e kadar yakınlaş. Sağ tuşu basılı tut, mercek aynı yeri her dosyada büyütsün. Piksel değerleri imlecin altında.</p></div>
         <div><h3>HDR</h3><p>HDR10 ve HLG videolar SDR ekranda ton eşlemeyle gösterilir.</p></div>
         <div><h3>Dışa aktarma</h3><p>PNG, tek tek kareler ya da tarayıcıda açılan tek dosyalık karşılaştırma sayfası.</p></div>
         <div><h3>Her şey bilgisayarında</h3><p>Dosyaların hiçbir yere gönderilmez. Uygulama internete bağlanmaz.</p></div>
@@ -251,7 +261,9 @@ nav{display:flex;gap:26px}
         <div><dt><kbd>I</kbd><kbd>O</kbd></dt><dd>Döngünün başı ve sonu</dd></div>
         <div><dt><kbd>F</kbd></dt><dd>Sığdır</dd></div>
         <div><dt><kbd>Ctrl</kbd><kbd>1</kbd></dt><dd>Tam boy; 2, 4 ve 8 ile katları</dd></div>
-        <div><dt><kbd>L</kbd></dt><dd>Büyüteç</dd></div>
+        <div><dt><kbd>Tekerlek</kbd></dt><dd>Yakınlaştır; sürükleyince görüntü kayar</dd></div>
+        <div><dt><kbd>Sağ tuş</kbd></dt><dd>Basılı tutunca mercek; tekerlek gücünü değiştirir</dd></div>
+        <div><dt><kbd>L</kbd></dt><dd>Merceği açık tut</dd></div>
         <div><dt><kbd>Ctrl</kbd><kbd>S</kbd></dt><dd>Görünümü PNG olarak kaydet</dd></div>
         <div><dt><kbd>F11</kbd></dt><dd>Tam ekran</dd></div>
       </dl>
@@ -302,14 +314,64 @@ nav{display:flex;gap:26px}
     const dugmeler = [...document.querySelectorAll(`#${id} button`)];
     for (const d of dugmeler) d.addEventListener("click", () => {
       const ayni = d.getAttribute("aria-pressed") === "true";
-      for (const o of dugmeler) { o.setAttribute("aria-pressed", o === d); sahne.classList.toggle(o.dataset.v, o === d); }
-      sec?.(d.dataset.v, ayni);
+      for (const o of dugmeler) o.setAttribute("aria-pressed", o === d);
+      sec(d.dataset.v, ayni);
     });
   };
   const degistir = () => sahne.classList.toggle("goster-b");
   // "Değiştir"e yeniden basmak ya da resme tıklamak A ile B arasında geçer.
-  grup("mod", (v, ayni) => { if (v === "tek" && ayni) degistir(); });
-  grup("yakin");
+  grup("mod", (v, ayni) => {
+    for (const m of ["surgu", "fark", "tek"]) sahne.classList.toggle(m, m === v);
+    if (v === "tek" && ayni) degistir();
+  });
+
+  // Yakınlık: "olcek" ekran pikseli / resim pikseli, (ox, oy) sahnenin ortasındaki resim pikseli.
+  const EN = 1920, BOY = 1080, mercek = document.getElementById("mercek"), mercekAc = document.getElementById("mercek-ac");
+  let olcek = 2, ox = 860, oy = 480, sigdir = false, fare = null;
+  const kapla = () => Math.max(sahne.clientWidth / EN, sahne.clientHeight / BOY);
+  const sinirla = (v, alan, boy) => alan >= boy * olcek ? boy / 2 : Math.min(Math.max(v, alan / 2 / olcek), boy - alan / 2 / olcek);
+  const ciz = () => {
+    const w = sahne.clientWidth, h = sahne.clientHeight;
+    if (sigdir) olcek = kapla();
+    ox = sinirla(ox, w, EN); oy = sinirla(oy, h, BOY);
+    sahne.style.setProperty("--s", olcek);
+    sahne.style.setProperty("--tx", Math.round(w / 2 - ox * olcek) + "px");
+    sahne.style.setProperty("--ty", Math.round(h / 2 - oy * olcek) + "px");
+    sahne.classList.toggle("keskin", olcek >= 2);
+    buyut();
+  };
+  const buyut = () => {
+    mercek.hidden = !fare || mercekAc.getAttribute("aria-pressed") !== "true";
+    if (mercek.hidden) return;
+    const w = sahne.clientWidth, h = sahne.clientHeight, mw = mercek.offsetWidth, mh = mercek.offsetHeight, guc = Math.max(olcek * 4, 6);
+    const x = ox + (fare.x - w / 2) / olcek, y = oy + (fare.y - h / 2) / olcek;
+    const ust = fare.y + 28 + mh > h - 8 ? fare.y - 28 - mh : fare.y + 28;
+    mercek.style.transform = `translate(${Math.min(Math.max(fare.x - mw / 2, 8), w - mw - 8)}px,${Math.max(ust, 8)}px)`;
+    for (const yari of mercek.children) {
+      yari.style.backgroundSize = `${EN * guc}px ${BOY * guc}px`;
+      yari.style.backgroundPosition = `${yari.clientWidth / 2 - x * guc}px ${yari.clientHeight / 2 - y * guc}px`;
+    }
+  };
+  const izle = e => { const r = sahne.getBoundingClientRect(); fare = { x: e.clientX - r.left, y: e.clientY - r.top }; buyut(); };
+  grup("yakin", v => { sigdir = v === "0"; if (!sigdir) olcek = +v; ciz(); });
+  mercekAc.addEventListener("click", () => { mercekAc.setAttribute("aria-pressed", mercekAc.getAttribute("aria-pressed") !== "true"); buyut(); });
+  sahne.addEventListener("pointermove", izle);
+  sahne.addEventListener("pointerdown", izle);
+  sahne.addEventListener("pointerleave", () => { fare = null; buyut(); });
+  // Yalın tekerlek sayfayı kaydırmaya devam eder.
+  sahne.addEventListener("wheel", e => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    izle(e);
+    const dx = fare.x - sahne.clientWidth / 2, dy = fare.y - sahne.clientHeight / 2, x = ox + dx / olcek, y = oy + dy / olcek;
+    olcek = Math.min(Math.max(olcek * Math.exp(-Math.max(-100, Math.min(100, e.deltaY)) / 450), Math.min(kapla(), 1)), 8);
+    sigdir = false; ox = x - dx / olcek; oy = y - dy / olcek;
+    for (const d of document.querySelectorAll("#yakin button")) d.setAttribute("aria-pressed", +d.dataset.v === olcek);
+    ciz();
+  }, { passive: false });
+  new ResizeObserver(ciz).observe(sahne);
+  sahne.classList.add("yerli");
+  ciz();
   sahne.addEventListener("click", () => { if (sahne.classList.contains("tek")) degistir(); });
 }
 </script>

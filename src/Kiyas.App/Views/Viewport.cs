@@ -10,7 +10,7 @@ using Kiyas.Core;
 
 namespace Kiyas.App.Views;
 
-/// <summary>Görüntülerin çizildiği alan: yakınlaştırma, kaydırma, sürgü ve büyüteç burada.</summary>
+/// <summary>Görüntülerin çizildiği alan: yakınlaştırma, kaydırma, sürgü ve mercek burada.</summary>
 public sealed class Viewport : Control
 {
     private readonly RenderSurface _surface = new();
@@ -20,7 +20,7 @@ public sealed class Viewport : Control
     private bool _ticking;
     private long _last;
     private Point? _pointer;
-    private bool _panning, _sliding;
+    private bool _panning, _sliding, _peeking, _saving;
     private Point _grabbed;
     private double _grabX, _grabY, _blinked;
 
@@ -71,13 +71,19 @@ public sealed class Viewport : Control
     /// <summary>Ekrandaki görünüm, sürgü çizgisi ve dosya adlarıyla birlikte.</summary>
     public async Task<CapturedImage> CaptureWithLabels()
     {
-        var scene = await Capture(-1);
-        using var layer = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize(scene.Width, scene.Height), new Vector(96 * Dpi, 96 * Dpi));
-        var pointer = _pointer;
-        _pointer = null; // büyüteç kaydedilmez
-        using (var context = layer.CreateDrawingContext()) DrawOverlay(context, new Rect(Bounds.Size));
-        _pointer = pointer;
-        return ImageFile.Merge(scene, layer);
+        _saving = true; // mercek kaydedilmez
+        try
+        {
+            var scene = await Capture(-1);
+            using var layer = new Avalonia.Media.Imaging.RenderTargetBitmap(new PixelSize(scene.Width, scene.Height), new Vector(96 * Dpi, 96 * Dpi));
+            using (var context = layer.CreateDrawingContext()) DrawOverlay(context, new Rect(Bounds.Size));
+            return ImageFile.Merge(scene, layer);
+        }
+        finally
+        {
+            _saving = false;
+            InvalidateVisual();
+        }
     }
 
     private void Wake()
@@ -230,32 +236,74 @@ public sealed class Viewport : Control
             }
         }
 
-        if (LoupeArea() is { } loupe && ImageAt(_pointer!.Value) is { } at)
-        {
-            var strong = Math.Max(zoom * 4, 6);
-            double ox = loupe.X + loupe.Width / 2.0, oy = loupe.Y + loupe.Height / 2.0;
-            if (count == 1) layers.Add(Place(LayerKind.Image, 0, loupe, ox, oy, strong, at.X, at.Y));
-            else
-            {
-                var half = loupe.Width / 2;
-                // İki yarı da aynı bölgeyi gösterir: solda A, sağda karşılaştırılan dosya.
-                layers.Add(Place(LayerKind.Image, 0, loupe.WithWidth(half - 1), loupe.X + half / 2.0, oy, strong, at.X, at.Y));
-                layers.Add(Place(LayerKind.Image, Against, new PixelRect(loupe.X + half + 1, loupe.Y, half - 1, loupe.Height), loupe.X + half * 1.5, oy, strong, at.X, at.Y));
-            }
-        }
+        // Bütün bölmeler aynı yeri gösterir; imlecin altındaki piksel her birinin ortasındadır.
+        foreach (var cell in LoupeCells())
+            if (ImageAt(_pointer!.Value) is { } at)
+                layers.Add(Place(LayerKind.Image, cell.Source, cell.Area, cell.Area.X + cell.Area.Width / 2.0, cell.Area.Y + cell.Area.Height / 2.0, LoupeZoom(_view.LoupePower), at.X, at.Y));
 
         return layers;
     }
 
-    private PixelRect? LoupeArea()
+    // ---- mercek ----
+
+    /// <summary>Mercek düğmeyle açık tutulur ya da sağ tuş basılıyken görünür.</summary>
+    private bool LoupeOpen => _view!.Loupe || _peeking;
+
+    private double NaturalLoupeZoom => Math.Max(EffectiveZoom * 4, 6);
+
+    /// <summary>Merceğin büyütmesi (ekran pikseli / A pikseli). Görünümden hep daha yakındır.</summary>
+    private double LoupeZoom(double power) => Math.Clamp(NaturalLoupeZoom * power, EffectiveZoom * 1.5, Math.Max(EffectiveZoom * 4, 64));
+
+    /// <summary>Mercekteki dosyalar: yan yana görünümde hepsi, ötekilerde A ile karşılaştırılan.</summary>
+    private int[] LoupeSources()
     {
-        if (!_view!.Loupe || _pointer is not { } p || _panning || _sliding) return null;
-        int width = (int)(440 * Dpi) / 2 * 2, height = (int)(230 * Dpi);
+        var count = _session!.Items.Count;
+        if (count == 1) return [0];
+        if (_view!.Mode == ViewMode.SideBySide) return [.. Enumerable.Range(0, count)];
+        return [0, _view.Mode == ViewMode.Flip && _view.Flip > 0 ? Math.Min(_view.Flip, count - 1) : Against];
+    }
+
+    /// <summary>Merceğin dosya başına bir bölmesi; mercek görünmüyorsa boş.</summary>
+    private List<Cell> LoupeCells()
+    {
+        if (!LoupeOpen || _saving || _panning || _sliding || _pointer is not { } p || ImageAt(p) == null) return [];
+        var sources = LoupeSources();
         var size = Pixels;
-        int x = (int)(p.X * Dpi) - width / 2, y = (int)(p.Y * Dpi) + (int)(28 * Dpi);
-        if (y + height > size.Height - 8) y = (int)(p.Y * Dpi) - height - (int)(28 * Dpi);
-        x = Math.Clamp(x, 8, Math.Max(8, size.Width - width - 8));
-        return new PixelRect(x, Math.Max(8, y), width, height);
+        const int gap = 2;
+        var scale = _view!.LoupeSize * Dpi;
+        var column = (int)Math.Min((sources.Length == 1 ? 440 : 220) * scale, (size.Width - 16.0) / sources.Length);
+        // Yarıdan kısa kaldıkça imlecin ya altına ya üstüne sığar, baktığın yeri örtmez.
+        var height = (int)Math.Min(230 * scale, size.Height / 2.0 - 36 * Dpi);
+        if (column < 40 || height < 40) return [];
+        int width = column * sources.Length - gap, away = (int)(28 * Dpi);
+        int x = Math.Clamp((int)(p.X * Dpi) - width / 2, 8, Math.Max(8, size.Width - width - 8)), y = (int)(p.Y * Dpi) + away;
+        if (y + height > size.Height - 8) y = (int)(p.Y * Dpi) - height - away;
+        return [.. sources.Select((source, i) => new Cell(new PixelRect(x + i * column, Math.Max(8, y), column - gap, height), source))];
+    }
+
+    private void DrawLoupe(DrawingContext context)
+    {
+        if (LoupeCells() is not { Count: > 0 } cells) return;
+        PixelRect first = cells[0].Area, last = cells[^1].Area;
+        var frame = new Rect(first.X / Dpi, first.Y / Dpi, (last.Right - first.X) / Dpi, first.Height / Dpi);
+        var zoom = LoupeZoom(_view!.LoupePower);
+
+        // Büyütülen yerin görüntüdeki sınırı.
+        var shrink = EffectiveZoom / zoom / Dpi;
+        var half = new Vector(first.Width * shrink / 2, first.Height * shrink / 2);
+        var picked = new Rect(_pointer!.Value - half, _pointer.Value + half);
+        context.DrawRectangle(null, SplitShade, picked);
+        context.DrawRectangle(null, SplitPen, picked);
+
+        context.DrawRectangle(null, SplitPen, new RoundedRect(frame.Inflate(1), 3));
+        foreach (var cell in cells)
+        {
+            var left = cell.Area.X / Dpi;
+            if (cell != cells[0]) context.DrawLine(SplitPen, new Point(left - 1 / Dpi, frame.Y), new Point(left - 1 / Dpi, frame.Bottom));
+            if (cells.Count > 1) Badge(context, "ABCD"[cell.Source].ToString(), FileColors.Brush(cell.Source), new Point(left + 8, frame.Y + 8), false, 40);
+        }
+
+        Badge(context, $"%{Math.Round(zoom * 100)}", null, new Point(frame.X + 8, frame.Bottom - 31), false, 100);
     }
 
     // ---- çizim ----
@@ -340,17 +388,7 @@ public sealed class Viewport : Control
                 Label(context, count > 1 ? Math.Min(_view.Flip, count - 1) : 0, new Point(12, 12), false, area.Width - 24);
         }
 
-        if (LoupeArea() is { } loupe && ImageAt(_pointer!.Value) != null)
-        {
-            var frame = new Rect(loupe.X / Dpi, loupe.Y / Dpi, loupe.Width / Dpi, loupe.Height / Dpi);
-            context.DrawRectangle(null, new Pen(Brushes.White, 1.5), new RoundedRect(frame.Inflate(1), 3));
-            if (count > 1)
-            {
-                context.DrawLine(new Pen(Brushes.White, 1.5), new Point(frame.Center.X, frame.Y), new Point(frame.Center.X, frame.Bottom));
-                Badge(context, "A", FileColors.Brush(0), frame.TopLeft + new Vector(8, 8), false, 40);
-                Badge(context, "ABCD"[Against].ToString(), FileColors.Brush(Against), new Point(frame.Center.X + 8, frame.Y + 8), false, 40);
-            }
-        }
+        DrawLoupe(context);
     }
 
     private void Label(DrawingContext context, int index, Point at, bool right, double room)
@@ -360,13 +398,18 @@ public sealed class Viewport : Control
         Badge(context, $"{item.Letter}  {item.Name}", FileColors.Brush(index), at, right, room);
     }
 
-    private static void Badge(DrawingContext context, string text, IBrush brush, Point at, bool right, double room)
+    /// <param name="letter">Baştaki dosya harfinin rengi; harf yoksa null.</param>
+    private static void Badge(DrawingContext context, string text, IBrush? letter, Point at, bool right, double room)
     {
         var layout = new FormattedText(text, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
             new Typeface(FontFamily.Parse("fonts:Inter#Inter"), FontStyle.Normal, FontWeight.Medium), 12, Brushes.White)
         { MaxTextWidth = Math.Max(20, room - 16), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
-        layout.SetForegroundBrush(brush, 0, 1);
-        layout.SetFontWeight(FontWeight.Bold, 0, 1);
+        if (letter != null)
+        {
+            layout.SetForegroundBrush(letter, 0, 1);
+            layout.SetFontWeight(FontWeight.Bold, 0, 1);
+        }
+
         double w = layout.Width + 16, h = layout.Height + 8;
         var origin = right ? new Point(at.X - w, at.Y) : at;
         context.DrawRectangle(LabelBack, null, new RoundedRect(new Rect(origin, new Size(w, h)), 6));
@@ -424,8 +467,10 @@ public sealed class Viewport : Control
             return;
         }
 
-        if (point.Properties.IsLeftButtonPressed && NearSplit(point.Position) && !_view!.SplitFollowsMouse) _sliding = true;
-        else if (point.Properties.IsLeftButtonPressed || point.Properties.IsMiddleButtonPressed || point.Properties.IsRightButtonPressed)
+        _pointer = point.Position;
+        if (point.Properties.IsRightButtonPressed) _peeking = true;
+        else if (point.Properties.IsLeftButtonPressed && NearSplit(point.Position) && !_view!.SplitFollowsMouse) _sliding = true;
+        else if (point.Properties.IsLeftButtonPressed || point.Properties.IsMiddleButtonPressed)
         {
             _panning = true;
             _grabbed = point.Position;
@@ -460,22 +505,34 @@ public sealed class Viewport : Control
         Cursor = _sliding || !_view.SplitFollowsMouse && NearSplit(p)
             ? new Cursor(_view.SplitHorizontal ? StandardCursorType.SizeNorthSouth : StandardCursorType.SizeWestEast)
             : _panning ? new Cursor(StandardCursorType.SizeAll) : Cursor.Default;
-        if (_view.Loupe) InvalidateVisual();
+        if (LoupeOpen) InvalidateVisual();
         UpdateHover();
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        _sliding = _panning = false;
         e.Pointer.Capture(null);
+        LetGo();
+    }
+
+    /// <summary>Tuş basılıyken başka pencereye geçilirse bırakma olayı gelmez.</summary>
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        LetGo();
+    }
+
+    private void LetGo()
+    {
+        _sliding = _panning = _peeking = false;
         InvalidateVisual();
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
-        if (_sliding || _panning) return;
+        if (_sliding || _panning || _peeking) return;
         _pointer = null;
         UpdateHover();
         if (_view?.Loupe == true) InvalidateVisual();
@@ -484,8 +541,14 @@ public sealed class Viewport : Control
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         base.OnPointerWheelChanged(e);
-        if (_session?.A == null || e.Delta.Y == 0) return;
-        ZoomTo(EffectiveZoom * Math.Pow(1.25, e.Delta.Y), e.GetPosition(this));
+        bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift), ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        // Shift basılıyken tekerlek yatay da bildirilebilir.
+        var turn = e.Delta.Y == 0 && shift ? e.Delta.X : e.Delta.Y;
+        if (_session?.A == null || _view == null || turn == 0) return;
+        var factor = Math.Pow(1.25, turn);
+        if (LoupeOpen && shift) _view.LoupeSize = Math.Clamp(_view.LoupeSize * factor, 0.6, 2.5);
+        else if (_peeking || LoupeOpen && ctrl) _view.LoupePower = LoupeZoom(_view.LoupePower * factor) / NaturalLoupeZoom;
+        else ZoomTo(EffectiveZoom * factor, e.GetPosition(this));
         e.Handled = true;
     }
 

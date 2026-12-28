@@ -78,12 +78,12 @@ public sealed partial class MainModel : ObservableObject, IDisposable
 
     private DispatcherTimer? _messageTimer;
 
-    public void Say(string text, bool error = false)
+    public void Say(string text, bool error = false, bool slow = false)
     {
         Message = text;
         MessageIsError = error;
         _messageTimer?.Stop();
-        _messageTimer = new DispatcherTimer(TimeSpan.FromSeconds(error ? 9 : 4), DispatcherPriority.Background, (_, _) => { Message = ""; _messageTimer?.Stop(); });
+        _messageTimer = new DispatcherTimer(TimeSpan.FromSeconds(error || slow ? 9 : 4), DispatcherPriority.Background, (_, _) => { Message = ""; _messageTimer?.Stop(); });
         _messageTimer.Start();
     }
 
@@ -129,6 +129,12 @@ public sealed partial class MainModel : ObservableObject, IDisposable
         else Session.SetItems([.. Session.Items, .. good]);
 
         foreach (var item in good) item.StartScan();
+        if (!Settings.MouseHint && Message.Length == 0)
+        {
+            Settings.MouseHint = true;
+            Say("Tekerlek yakınlaştırır, sürükleyince görüntü kayar. Sağ tuşu basılı tutunca mercek açılır.", slow: true);
+        }
+
         Settings.Remember([.. Session.Items.Select(i => i.Path)]);
         Settings.Save();
     }

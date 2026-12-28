@@ -8,7 +8,7 @@
     <InvariantGlobalization>false</InvariantGlobalization>
     <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
     <!-- Tek sürüm numarası. main dalında değişince GitHub yeni sürümü kendiliğinden yayımlar (.github/workflows/derleme.yml). -->
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Copyright>Ahmet Faruk Uzunkaya, GPL-3.0-or-later</Copyright>
     <RepositoryUrl>https://github.com/MihrimatriX/kiyas</RepositoryUrl>
     <!-- Açığı bilinen bir paket (dolaylı olanlar da) derlemeyi durdurur. -->

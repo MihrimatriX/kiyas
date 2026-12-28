@@ -17,9 +17,10 @@ Boşluk           oynat / dur
 Sol, Sağ         bir kare (Shift ile 10 kare, Ctrl ile anahtar kare)
 Alt+Sol, Alt+Sağ B'yi A'ya göre bir kare kaydır (Shift ile 10)
 I, O             döngünün başı ve sonu
-Tekerlek         yakınlaştır, sürükleyerek gez
+Tekerlek         yakınlaştır, sürükleyerek gez; çift tıklama tam boya getirir ya da sığdırır
+Sağ tuş          basılı tutunca mercek açılır, tekerlek gücünü değiştirir
 F                sığdır; Ctrl+1, 2, 4, 8 tam katlar
-L                büyüteç
+L                merceği açık tut (Ctrl+tekerlek gücü, Shift+tekerlek boyutu)
 P                sağ panel
 M                sesi kapat / aç
 Ctrl+S           görünümü PNG olarak kaydet
@@ -34,12 +35,12 @@ Dışa aktar düğmesi PNG'nin yanında, tarayıcıda açılan tek dosyalık bir
 
 NE DENENDİ
 FFmpeg 7.1 ile, Linux'ta: 55 otomatik test ve bütün görünümler. PSNR, SSIM ve VMAF, ffmpeg'in kendi sonucuyla aynı çıktı.
-Windows paketi: gerçek Windows'ta değil, Wine altında açıldı; çizim, ses, VMAF, CSV, dosya seçme penceresi ve
+Windows paketi, FFmpeg 7.1 ile Wine altında açıldı; çizim, ses, VMAF, CSV, dosya seçme penceresi ve
 Türkçe dosya ve klasör adları çalıştı. İki saniyelik bir 4K video da açılıp ölçüldü.
+1.1.0, gerçek ekran kartlı bir Windows 11 bilgisayarda açıldı; yakınlaştırma ve mercek denendi.
 
 NE DENENMEDİ
-- FFmpeg 9.1'e geçtikten sonra yukarıdakilerin yinelenmesi.
-- Gerçek Windows ve gerçek bir ekran kartı.
+- FFmpeg 9.1'e geçtikten sonra FFmpeg 7.1 ile yapılan denemelerin yinelenmesi.
 - Oynatmanın akıcılığı. Yetişemezse kare atlamaz, yavaşlar ve ses susar.
 - Ekran kartında video çözme. Kapalı gelir, menüde "deneysel" diye durur; sorun çıkarsa kapatın.
 - Dosyayı pencereye sürükleyip bırakma ve HEIC resimler.
