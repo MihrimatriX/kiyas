@@ -42,7 +42,9 @@ dotnet publish src/Kiyas.App -c Release -r win-x64 -o yayin/Kiyas
 
 ## Sürüm çıkarma
 
-`Directory.Build.props` içindeki `Version` değerini artırıp `main` dalına gönder. GitHub Actions testleri çalıştırır, Windows paketini derler ve `v<sürüm>` etiketiyle yayımlar. Numara değişmediyse yalnız derler ve dener.
+`main` dalına gelen her commit'te GitHub Actions testleri çalıştırır, Windows paketini derler ve `son-derleme` ön sürümünü yeniler. İndirme adresi hep aynı kalır.
+
+Kalıcı sürüm için `Directory.Build.props` içindeki `Version` değerini artırıp `main` dalına gönder; paket `v<sürüm>` etiketiyle de yayımlanır.
 
 Paket güncellemelerini Dependabot haftalık önerir. FFmpeg'in kendisi onun dışındadır: `araclar/ffmpeg.props` içinde sürüm ve özet birlikte değişir. Güvenlik düzeltmeleri için [ffmpeg.org/security.html](https://ffmpeg.org/security.html) izlenmeli.
 

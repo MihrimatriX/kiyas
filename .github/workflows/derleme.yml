@@ -1,7 +1,8 @@
 name: Derleme ve sürüm
 
-# Her değişiklikte derler ve dener. main dalında Directory.Build.props içindeki Version henüz
-# yayımlanmamış bir numaraysa Windows paketini v<sürüm> etiketiyle kendiliğinden yayımlar.
+# Her değişikliği dener ve Windows paketini derler. main dalına gelen paket "son-derleme" ön sürümünün
+# yerini alır. Directory.Build.props içindeki Version henüz yayımlanmamış bir numaraysa aynı paket
+# v<sürüm> etiketiyle kalıcı sürüm olarak da yayımlanır.
 on:
   push:
     branches: [main]
@@ -62,35 +63,63 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Compress-Archive -Path yayin/Kiyas -DestinationPath yayin/Kiyas-win-x64.zip
 
-      - if: steps.surum.outputs.yeni == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: paket
           path: yayin/Kiyas-win-x64.zip
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
+          retention-days: 14
 
   yayimla:
     needs: derle
-    if: needs.derle.outputs.yeni == 'true'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SURUM: ${{ needs.derle.outputs.surum }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: paket
-      - name: GitHub sürümü
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          SURUM: ${{ needs.derle.outputs.surum }}
+      - name: Kurulum notu
         run: |
           cat > notlar.md <<'N'
           **Kiyas-win-x64.zip** dosyasını bir klasöre çıkar, `Kiyas.exe`yi aç. 64 bit Windows 10/11; kurulum ve .NET gerekmez. İmzasız olduğu için Windows ilk açılışta uyarabilir: "Ek bilgi" > "Yine de çalıştır".
 
           GPL-3.0. Paketteki FFmpeg'in lisansı, derleme ayrıntıları ve kaynak bilgisi `ffmpeg` klasöründe ve README'dedir.
           N
-          gh release create "v$SURUM" Kiyas-win-x64.zip --target "$GITHUB_SHA" --title "Kıyas $SURUM" --notes-file notlar.md --generate-notes
+
+      # Değişiklik listesi bir önceki kalıcı sürümden başlar; yoksa GitHub son-derleme etiketini seçebilir.
+      - name: Kalıcı sürüm
+        if: needs.derle.outputs.yeni == 'true'
+        run: |
+          onceki=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          gh release create "v$SURUM" Kiyas-win-x64.zip --target "$GITHUB_SHA" --title "Kıyas $SURUM" --notes-file notlar.md --generate-notes --notes-start-tag "$onceki"
+
+      # Tek ön sürüm hep yenilenir, böylece indirme adresi değişmez. GitHub ilk yayımlanma gününü
+      # gösterdiği için derleme zamanı başlıkta yazar.
+      - name: Son derleme
+        run: |
+          kalici=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)
+          baslik="Son derleme: $(TZ=Europe/Istanbul date '+%d.%m.%Y %H:%M') (${GITHUB_SHA::7})"
+          {
+            echo "\`main\` dalının en son hâli. Her commit'te kendiliğinden derlenir, elle denenmemiştir. Kalıcı sürüm: [$kalici](https://github.com/$GH_REPO/releases/latest)."
+            echo
+            cat notlar.md
+            echo
+            echo "### $kalici sürümünden bu yana"
+            echo
+            gh api "repos/$GH_REPO/compare/$kalici...$GITHUB_SHA" --jq 'if .total_commits == 0 then "Fark yok." else (.commits | reverse | .[:30][] | "- " + (.commit.message | split("\n")[0]) + " (" + .sha[:7] + ")") end'
+          } > son.md
+          if gh release view son-derleme >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/son-derleme" -f sha="$GITHUB_SHA" -F force=true --silent
+            gh release upload son-derleme Kiyas-win-x64.zip --clobber
+            gh release edit son-derleme --title "$baslik" --notes-file son.md
+          else
+            gh release create son-derleme Kiyas-win-x64.zip --target "$GITHUB_SHA" --prerelease --latest=false --title "$baslik" --notes-file son.md
+          fi
