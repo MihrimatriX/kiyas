@@ -42,7 +42,7 @@ dotnet publish src/Kiyas.App -c Release -r win-x64 -o yayin/Kiyas
 
 ## Sürüm çıkarma
 
-`main` dalına gelen her commit'te GitHub Actions testleri çalıştırır, Windows paketini derler ve `son-derleme` ön sürümünü yeniler. İndirme adresi hep aynı kalır.
+`main` dalına gelen her commit'te GitHub Actions testleri çalıştırır, Windows paketini derler ve [`son-derleme`](https://github.com/MihrimatriX/kiyas/releases/tag/son-derleme) ön sürümünü yeniler. İndirme adresi hep aynı kalır.
 
 Kalıcı sürüm için `Directory.Build.props` içindeki `Version` değerini artırıp `main` dalına gönder; paket `v<sürüm>` etiketiyle de yayımlanır.
 
