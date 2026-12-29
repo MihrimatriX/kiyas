@@ -38,7 +38,7 @@
       <SymbolFile Include="$(PublishDir)*.pdb" />
     </ItemGroup>
     <Delete Files="@(SymbolFile)" />
-    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\..\paket\BENIOKU.txt;$(MSBuildThisFileDirectory)..\..\LICENSE" DestinationFolder="$(PublishDir)" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\..\paket\BENIOKU.txt;$(MSBuildThisFileDirectory)..\..\paket\THIRD-PARTY-NOTICES.txt;$(MSBuildThisFileDirectory)..\..\LICENSE" DestinationFolder="$(PublishDir)" />
     <Error Condition="!Exists('$(PublishDir)libSkiaSharp.dll') Or !Exists('$(PublishDir)av_libglesv2.dll') Or !Exists('$(PublishDir)ffmpeg/avcodec-63.dll')" Text="Yayın klasöründe eksik DLL var. Boş bir klasöre yayınla (-o yeni-klasör)." />
   </Target>
 </Project>

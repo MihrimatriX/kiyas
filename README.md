@@ -67,7 +67,7 @@ Linux'ta uygulama ve testler FFmpeg 9 paylaşımlı kitaplıklarını (`libavcod
 | `src/Kiyas.App` | Avalonia arayüzü ve ekran kartında çizim (gölgelendiriciler `Rendering/Shaders.cs`) |
 | `tests/Kiyas.Tests` | xUnit testleri |
 | `araclar` | Örnek dosya üreten betik, FFmpeg'i indiren MSBuild dosyaları |
-| `paket` | Yayınla birlikte giden BENIOKU |
+| `paket` | Yayınla birlikte giden BENIOKU ve kitaplıkların lisans bildirimleri |
 | `docs` | Tanıtım sayfası (GitHub Pages) ve ekran görüntüleri |
 
 Teknoloji: .NET 10, Avalonia 12, süreç içinde FFmpeg 9.1 (FFmpeg.AutoGen), Windows'ta Direct3D 11 üzerinden çizim (ANGLE).
@@ -90,6 +90,6 @@ Eksikleri: HDR ekrana gerçek HDR vermez, XPSNR yok, arayüz yalnız Türkçe.
 
 ## Lisans
 
-[GPL-3.0](LICENSE). Pakete giren FFmpeg 9.1, [gyan.dev](https://www.gyan.dev/ffmpeg/builds/)'in GPL ile derlediği sürümdür; kaynağı [ffmpeg.org](https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz) adresinde, derleme ayrıntıları paketteki `ffmpeg/README.txt` dosyasındadır. SSIMULACRA2 yöntemi Cloudinary'nindir (BSD). Yazı tipi Inter (SIL OFL).
+[GPL-3.0](LICENSE). Pakete giren FFmpeg 9.1, [gyan.dev](https://www.gyan.dev/ffmpeg/builds/)'in GPL ile derlediği sürümdür; kaynağı [ffmpeg.org](https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz) adresinde, derleme ayrıntıları paketteki `ffmpeg/README.txt` dosyasındadır. SSIMULACRA2 yöntemi Cloudinary'nindir (BSD). Yazı tipi Inter (SIL OFL). Avalonia, SkiaSharp, .NET ve diğer kitaplıkların lisansları [THIRD-PARTY-NOTICES.txt](paket/THIRD-PARTY-NOTICES.txt) dosyasındadır.
 
 Ekran görüntülerindeki fotoğraflar: Matt McNulty ve Ryan Stone (CC0), Makis Chourdakis (CC BY-SA 2.0).
