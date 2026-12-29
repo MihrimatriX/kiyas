@@ -27,29 +27,19 @@
 @font-face{font-family:Inter;src:url(site/inter.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{color-scheme:dark;--shell:#141416;--canvas:#0e0e10;--surface:#232327;--line:#2c2c32;--text:#f2f2f4;--text2:#c4c4ca;--text3:#a9a9b1;--a:#4cc2ff;--b:#ffa24c;--gutter:max(5vw,18px)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--shell);color:var(--text);font:17px/1.6 Inter,"Segoe UI",system-ui,sans-serif;font-feature-settings:"tnum";overflow-x:clip}
 a{color:var(--a);text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--a);outline-offset:3px;border-radius:4px}
-h1,h2{margin:0;letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+h1{margin:0;letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
 h1{font-size:clamp(36px,5.4vw,68px);font-weight:700}
-h2{font-size:clamp(28px,3.4vw,42px);font-weight:650}
-h3{margin:0 0 4px;font-size:17px;font-weight:650}
 p{margin:0;max-width:62ch;color:var(--text2);text-wrap:pretty}
 img{max-width:100%}
 .wrap{max-width:1320px;margin-inline:auto;padding-inline:var(--gutter)}
 
-header{position:sticky;top:0;z-index:5;background:var(--shell);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;gap:26px;height:58px;font-size:15px}
-header a{color:var(--text2);text-decoration:none}
-header a:hover{color:var(--text)}
-.logo{display:flex;align-items:center;gap:10px;margin-right:auto;color:var(--text);font-weight:650;font-size:17px}
-
-.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 64px;align-items:end;padding-block:clamp(32px,5vw,64px) clamp(24px,3vw,40px)}
-.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:20px}
+.hero{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px 48px;padding-block:clamp(36px,5vw,64px) clamp(24px,3vw,36px)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
 .button{display:inline-block;background:var(--a);color:#0b1a24;font-weight:650;text-decoration:none;padding:11px 20px;border-radius:8px}
 .button:hover{background:#73d0ff}
-.fine{font-size:14px;color:var(--text3);margin-top:12px}
 
 /* Karşılaştırma alanı: uygulamadaki gibi A altta, B çizgiden sonrası */
 .demo{background:var(--canvas);border-block:1px solid var(--line)}
@@ -94,81 +84,36 @@ header a:hover{color:var(--text)}
 .scores i{font-style:normal}.scores .ca{color:var(--a)}.scores .cb{color:var(--b)}
 .note{font-size:14px;color:var(--text3);padding-bottom:24px;max-width:90ch}
 
-section{padding-block:clamp(56px,8vw,112px)}
-section+section{border-top:1px solid var(--line)}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:36px 64px;align-items:center}
-.split.flip{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
-.split h2+*{margin-top:22px}
+section{display:grid;gap:clamp(28px,4vw,48px);padding-block:clamp(48px,7vw,88px)}
+.lead{font-size:clamp(20px,2.1vw,27px);line-height:1.42;max-width:44ch;color:var(--text);letter-spacing:-.01em}
 .shot{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);line-height:0}
 .shot img{width:100%;height:auto}
 kbd{display:inline-block;min-width:30px;padding:2px 8px;border-radius:6px;border:1px solid #3d3d45;border-bottom-width:2px;background:var(--surface);color:var(--text);font:600 14px/1.5 Inter,"Segoe UI",sans-serif;text-align:center;white-space:nowrap}
-.views{list-style:none;margin:0;padding:0;display:grid;gap:18px}
-.views li{display:grid;grid-template-columns:52px 1fr;gap:16px;align-items:start}
-.views kbd{justify-self:start}
-.views p,.metrics p,.more p{font-size:16px}
-.metrics{margin:0;display:grid}
-.metrics div{display:grid;grid-template-columns:128px 1fr;gap:14px;padding-block:11px;border-top:1px solid var(--line)}
-.metrics dt{font-weight:650}
-.metrics dd{margin:0;color:var(--text2);font-size:16px}
-.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;margin-top:40px}
-
-.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px;margin:28px 0 0}
-.keys div{display:grid;grid-template-columns:172px 1fr;gap:14px;align-items:center;padding-block:10px;border-top:1px solid var(--line)}
-.keys dt{display:flex;flex-wrap:wrap;gap:5px}
+.keys{display:flex;flex-wrap:wrap;gap:14px 34px;margin:0}
+.keys div{display:flex;align-items:center;gap:10px}
+.keys dt{display:flex;gap:5px}
 .keys dd{margin:0;color:var(--text2);font-size:16px}
-.get{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px 72px}
-ol{margin:22px 0 0;padding-left:1.3em;color:var(--text2)}
-ol li{margin-bottom:10px;padding-left:6px}
-ol li::marker{color:var(--text3);font-weight:650}
-.limits ul{margin:12px 0 0;padding-left:1.1em;color:var(--text2);font-size:16px}
-pre{margin:18px 0 0;padding:14px 16px;overflow-x:auto;background:var(--canvas);border:1px solid var(--line);border-radius:8px;font:15px/1.5 "Cascadia Mono",Consolas,ui-monospace,monospace}
-footer{border-top:1px solid var(--line);background:var(--canvas);padding-block:32px 44px;font-size:14px}
+footer{border-top:1px solid var(--line);padding-block:30px 44px;font-size:14px}
 footer p{color:var(--text3);max-width:100ch}
-footer p+p{margin-top:8px}
+footer p+p{margin-top:10px}
+footer p:last-child a{margin-right:20px}
 
-@media(max-width:900px){
-  .hero,.split,.split.flip,.get{grid-template-columns:minmax(0,1fr)}
-  .split.flip .shot{order:2}
-  .more{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .keys{grid-template-columns:minmax(0,1fr)}
-}
 @media(max-width:620px){
-  header nav a:not(.keep){display:none}
   .scores{grid-template-columns:repeat(3,auto);gap:14px 18px}
   .scores div:first-child{grid-column:1/-1}
-  .more{grid-template-columns:minmax(0,1fr)}
   .group button{padding:0 11px}
   .tag span{display:none}
-  .keys div{grid-template-columns:138px 1fr}
 }
-nav{display:flex;gap:26px}
 @media(hover:none),(max-width:900px){.hint{display:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <a class="logo" href="#ust"><img src="site/kiyas.png" width="24" height="24" alt="">Kıyas</a>
-    <nav aria-label="Sayfa">
-      <a href="#olcum">Ölçüm</a>
-      <a href="#kisayollar">Kısayollar</a>
-      <a class="keep" href="#indir">İndir</a>
-      <a class="keep" href="https://github.com/MihrimatriX/kiyas">GitHub</a>
-    </nav>
-  </div>
-</header>
-
-<main id="ust">
+<main>
   <div class="wrap hero">
-    <h1>Videoyu küçülttün. Peki ne kaybettin?</h1>
-    <div>
-      <p>Kıyas, yeniden kodladığın video ve resimleri özgünüyle kare kare, piksel piksel karşılaştırır. Farkı gözünle görürsün, VMAF ile ölçersin.</p>
-      <div class="actions">
-        <a class="button" href="https://github.com/MihrimatriX/kiyas/releases/latest/download/Kiyas-win-x64.zip">Windows için indir</a>
-        <a href="https://github.com/MihrimatriX/kiyas">Kaynak kodu</a>
-      </div>
-      <p class="fine">Ücretsiz ve açık kaynak. 64 bit Windows 10 ve 11, kurulum istemez.</p>
+    <h1>Videoyu küçülttün.<br>Peki ne kaybettin?</h1>
+    <div class="actions">
+      <a class="button" href="https://github.com/MihrimatriX/kiyas/releases/latest/download/Kiyas-win-x64.zip">Windows için indir</a>
+      <a href="https://github.com/MihrimatriX/kiyas">Kaynak kodu</a>
     </div>
   </div>
 
@@ -206,112 +151,24 @@ nav{display:flex;gap:26px}
     </div>
   </div>
 
-  <section>
-    <div class="wrap split">
-      <div>
-        <h2>Dört görünüm, birer tuş</h2>
-        <ul class="views">
-          <li><kbd>S</kbd><div><h3>Sürgü</h3><p>Çizgiyi sürükle, iki dosyayı aynı pikselde böl.</p></div></li>
-          <li><kbd>Y</kbd><div><h3>Yan yana</h3><p>En çok dört dosya, birlikte yakınlaşır ve kayar.</p></div></li>
-          <li><kbd>D</kbd><div><h3>Fark</h3><p>Yalnız değişen pikseller. İstersen ısı haritası olarak.</p></div></li>
-          <li><kbd>Tab</kbd><div><h3>Değiştir</h3><p>Dosyalar aynı yerde yer değiştirir. Göz küçük farkı en kolay böyle yakalar.</p></div></li>
-        </ul>
-      </div>
-      <a class="shot" href="ekranlar/2-dort-dosya-yan-yana.png"><img src="ekranlar/2-dort-dosya-yan-yana.png" width="1500" height="900" loading="lazy" alt="Kıyas'ta H.264 kaynak ile x264, HEVC ve AV1 sürümleri yan yana, yüzde 200 yakınlaştırılmış"></a>
-    </div>
-  </section>
-
-  <section id="olcum">
-    <div class="wrap split flip">
-      <a class="shot" href="ekranlar/4-vmaf-olcumu-windows-surumu.png"><img src="ekranlar/4-vmaf-olcumu-windows-surumu.png" width="1500" height="900" loading="lazy" alt="Ölçüm paneli: VMAF 79,58, PSNR 35,11, SSIM 0,8296 ve zaman çizelgesinde kare kare VMAF"></a>
-      <div>
-        <h2>Gözün gördüğünü sayıya dök</h2>
-        <dl class="metrics">
-          <div><dt>VMAF</dt><dd>İzleyici puanlarıyla eğitilmiş video ölçütü, 0–100. 1080p, 4K ve NEG modelleri.</dd></div>
-          <div><dt>PSNR</dt><dd>Piksel hatasının desibel karşılığı, her karede.</dd></div>
-          <div><dt>SSIM</dt><dd>Yapısal benzerlik, her karede.</dd></div>
-          <div><dt>SSIMULACRA2</dt><dd>Resim ve tek kare için algısal puan. 90'ın üstünde fark görülmez.</dd></div>
-        </dl>
-        <p style="margin-top:18px">En kötü anlar listelenir; tıklayınca o kareye gidersin. Kare kare sonuç CSV olarak kaydedilir.</p>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
-      <div class="split">
-        <div>
-          <h2>Fark nerede, neden var?</h2>
-          <p>Isı haritası kaybın karenin neresinde toplandığını gösterir. Histogram, dalga formu ve vektörskop da rengin ya da parlaklığın kayıp kaymadığını.</p>
-        </div>
-        <a class="shot" href="ekranlar/3-fark-ve-grafikler.png"><img src="ekranlar/3-fark-ve-grafikler.png" width="1500" height="900" loading="lazy" alt="Fark görünümü ısı haritası olarak, sağda histogram, dalga formu ve vektörskop"></a>
-      </div>
-      <div class="more">
-        <div><h3>Dosya bilgisi</h3><p>Codec, kodlayıcı ayarları, kare türleri, renk bilgisi ve bit hızı çizelgesi. A'dan farklı olanlar parlak yazılır.</p></div>
-        <div><h3>Hizalama</h3><p>Başlangıcı kayık dosyaları kendiliğinden ya da elle eşler. Çözünürlük, kırpma ve bit derinliği farkını giderir.</p></div>
-        <div><h3>Piksele kadar</h3><p>Tekerlekle %6400'e kadar yakınlaş. Sağ tuşu basılı tut, mercek aynı yeri her dosyada büyütsün. Piksel değerleri imlecin altında.</p></div>
-        <div><h3>HDR</h3><p>HDR10 ve HLG videolar SDR ekranda ton eşlemeyle gösterilir.</p></div>
-        <div><h3>Dışa aktarma</h3><p>PNG, tek tek kareler ya da tarayıcıda açılan tek dosyalık karşılaştırma sayfası.</p></div>
-        <div><h3>Her şey bilgisayarında</h3><p>Dosyaların hiçbir yere gönderilmez. Uygulama internete bağlanmaz.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="kisayollar">
-    <div class="wrap">
-      <h2>Kısayollar</h2>
-      <dl class="keys">
-        <div><dt><kbd>Boşluk</kbd></dt><dd>Oynat, dur</dd></div>
-        <div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Karşılaştırılan dosyayı seç</dd></div>
-        <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Bir kare; Shift ile on kare, Ctrl ile anahtar kare</dd></div>
-        <div><dt><kbd>Alt</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>B'yi A'ya göre bir kare kaydır</dd></div>
-        <div><dt><kbd>I</kbd><kbd>O</kbd></dt><dd>Döngünün başı ve sonu</dd></div>
-        <div><dt><kbd>F</kbd></dt><dd>Sığdır</dd></div>
-        <div><dt><kbd>Ctrl</kbd><kbd>1</kbd></dt><dd>Tam boy; 2, 4 ve 8 ile katları</dd></div>
-        <div><dt><kbd>Tekerlek</kbd></dt><dd>Yakınlaştır; sürükleyince görüntü kayar</dd></div>
-        <div><dt><kbd>Sağ tuş</kbd></dt><dd>Basılı tutunca mercek; tekerlek gücünü değiştirir</dd></div>
-        <div><dt><kbd>L</kbd></dt><dd>Merceği açık tut</dd></div>
-        <div><dt><kbd>Ctrl</kbd><kbd>S</kbd></dt><dd>Görünümü PNG olarak kaydet</dd></div>
-        <div><dt><kbd>F11</kbd></dt><dd>Tam ekran</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section id="indir">
-    <div class="wrap get">
-      <div>
-        <h2>İndir, çıkar, aç</h2>
-        <ol>
-          <li>Zip'i indir ve bir klasöre çıkar. Yaklaşık 140 MB; .NET ve FFmpeg içinde.</li>
-          <li><b>Kiyas.exe</b> dosyasını aç. İmzasız olduğu için Windows ilk açılışta uyarabilir: “Ek bilgi”, sonra “Yine de çalıştır”.</li>
-          <li>Önce özgün dosyayı, sonra yeniden kodlananları pencereye bırak.</li>
-        </ol>
-        <div class="actions">
-          <a class="button" href="https://github.com/MihrimatriX/kiyas/releases/latest/download/Kiyas-win-x64.zip">Windows için indir</a>
-          <a href="https://github.com/MihrimatriX/kiyas/releases">Bütün sürümler</a>
-        </div>
-        <p class="fine">En yeni değişiklikler <a href="https://github.com/MihrimatriX/kiyas/releases/tag/son-derleme">son derlemede</a>. Her commit'te kendiliğinden yenilenir, elle denenmemiştir.</p>
-      </div>
-      <div class="limits">
-        <h3>Komut satırından</h3>
-        <pre>Kiyas.exe kaynak.mp4 yeni.mkv</pre>
-        <h3 style="margin-top:28px">Henüz yapamadıkları</h3>
-        <ul>
-          <li>HDR ekrana gerçek HDR vermez, SDR'ye çevirir.</li>
-          <li>XPSNR ölçmez.</li>
-          <li>Arayüzü yalnız Türkçe.</li>
-        </ul>
-      </div>
-    </div>
+  <section class="wrap">
+    <p class="lead">Kıyas iki, üç ya da dört dosyayı aynı karede tutar. Farkı gözünle görür, VMAF, PSNR, SSIM ve SSIMULACRA2 ile ölçersin. En kötü kareler listelenir, tıklayınca oraya gider.</p>
+    <a class="shot" href="ekranlar/4-vmaf-olcumu-windows-surumu.png"><img src="ekranlar/4-vmaf-olcumu-windows-surumu.png" width="1500" height="900" loading="lazy" alt="Kıyas penceresi: solda sürgülü karşılaştırma, sağda VMAF 79,58, PSNR 35,11 ve SSIM 0,8296, altta kare kare VMAF çizgisi"></a>
+    <dl class="keys">
+      <div><dt><kbd>S</kbd></dt><dd>Sürgü</dd></div>
+      <div><dt><kbd>Y</kbd></dt><dd>Yan yana</dd></div>
+      <div><dt><kbd>D</kbd></dt><dd>Fark</dd></div>
+      <div><dt><kbd>Tab</kbd></dt><dd>Değiştir</dd></div>
+      <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Kare kare</dd></div>
+      <div><dt><kbd>Sağ tuş</kbd></dt><dd>Mercek</dd></div>
+    </dl>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <p>Kıyas <a href="https://github.com/MihrimatriX/kiyas/blob/main/LICENSE">GPL-3.0</a> ile dağıtılır. İçindeki <a href="https://ffmpeg.org/">FFmpeg</a> GPL ile derlenmiştir (<a href="https://www.gyan.dev/ffmpeg/builds/">gyan.dev</a>). SSIMULACRA2 yöntemi Cloudinary'nindir (BSD). Yazı tipi Inter (SIL OFL).</p>
-    <p>Köprü fotoğrafı: Ryan Stone (CC0).</p>
-    <p>Bir sorun mu buldun? <a href="https://github.com/MihrimatriX/kiyas/issues">GitHub'da bildir</a>.</p>
-  </div>
+<footer class="wrap">
+  <p>64 bit Windows 10 ve 11. Zip'i çıkar, <b>Kiyas.exe</b>'yi aç, dosyaları bırak. Program imzasız; Windows uyarırsa “Ek bilgi”, sonra “Yine de çalıştır”. Dosyaların bilgisayarından çıkmaz. Arayüz yalnız Türkçe.</p>
+  <p><a href="https://github.com/MihrimatriX/kiyas/blob/main/LICENSE">GPL-3.0</a>. İçindeki <a href="https://ffmpeg.org/">FFmpeg</a> GPL ile derlenmiştir (<a href="https://www.gyan.dev/ffmpeg/builds/">gyan.dev</a>). SSIMULACRA2 Cloudinary'nindir (BSD), yazı tipi Inter (SIL OFL), köprü fotoğrafı Ryan Stone (CC0).</p>
+  <p><a href="https://github.com/MihrimatriX/kiyas/releases">Bütün sürümler</a> <a href="https://github.com/MihrimatriX/kiyas/issues">Sorun bildir</a></p>
 </footer>
 
 <script>
