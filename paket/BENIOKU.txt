@@ -59,6 +59,7 @@ Kıyas GPL-3.0 ile dağıtılır (LICENSE). Kaynak kodu: https://github.com/Mihr
 İçindeki FFmpeg 9.1, gyan.dev'in GPL ile derlediği sürümdür (ffmpeg\LICENSE, ffmpeg\README.txt); kaynağı:
 https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
 SSIMULACRA2 yöntemi Cloudinary'nindir (BSD).
+Avalonia, SkiaSharp, .NET ve diğer kitaplıkların lisansları: THIRD-PARTY-NOTICES.txt
 Yazı tipi Inter (SIL OFL). Ayarlar programın yanındaki "ayarlar" klasöründe tutulur.
 
 Ekran görüntülerindeki fotoğraflar: Matt McNulty ve Ryan Stone (CC0), Makis Chourdakis (CC BY-SA 2.0).
